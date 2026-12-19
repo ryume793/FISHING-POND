@@ -6,23 +6,25 @@
 <title>フィッシングポンド</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none;position:fixed;inset:0;width:100%;touch-action:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;touch-action:none}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#6d421d,#96602c 55%,#6d421d);color:#fff8ec;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* ボードは画面下ギリギリ（下端はセーフエリアのみ）。操作バーは上部へ移した */
-#app{height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:none;padding:calc(4px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#hud{width:min(98vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:5px;flex:none}
+#app{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;touch-action:none;padding:calc(4px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#fingerSpace{flex:1;min-height:0;touch-action:none}
+#hud{width:min(98vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:5px;flex:none;pointer-events:none;touch-action:none;position:relative;z-index:6}
 .score{flex:1;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;padding:4px 2px;text-align:center;line-height:1.15;min-width:0}
 .score .nm{font-size:11px;font-weight:700;white-space:nowrap}.score .pt{font-size:19px;font-weight:800;white-space:nowrap}.score .pt small{font-size:11px;opacity:.9}.score .bk{font-size:11px;white-space:nowrap;overflow:hidden}.score.me{border-color:#ffd94d;background:rgba(90,55,8,.65)}
 #mid{flex:1.05;display:flex;flex-direction:column;justify-content:center;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;text-align:center;padding:2px}
 #time{font-size:24px;font-weight:800;line-height:1}#setinfo{font-size:11px;opacity:.9}
-#stage{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
-canvas{display:block;border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.45);touch-action:none}
-#bar{width:min(98vw,640px);display:flex;gap:8px;margin-bottom:5px;align-items:center;position:relative;z-index:11;flex:none}
+#stage{position:relative;width:100%;flex:none;min-height:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+canvas{display:block;border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.45);touch-action:none}
+#rodCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;border-radius:0;box-shadow:none}
+#bar{width:min(98vw,640px);height:64px;display:flex;gap:8px;margin-top:5px;align-items:center;position:relative;z-index:11;flex:none}
 button{font-family:inherit;font-weight:800;border:none;border-radius:999px;cursor:pointer;touch-action:none}
-#guardBtn{flex:1;padding:11px;font-size:17px;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
+#guardBtn{flex:1;padding:11px 4px;font-size:15px;white-space:nowrap;overflow:hidden;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
 #guardBtn.on{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
 #guardBtn:disabled{background:#8a7a63;color:#e8ddc9;box-shadow:0 4px 0 #5f5342}
-#leverBtn{padding:11px 16px;min-width:118px;font-size:15px;background:#315f7d;color:#fff;box-shadow:0 4px 0 #1d3d52}
+#leverBtn{flex:1.2;white-space:nowrap;padding:14px 16px;min-width:132px;font-size:19px;min-height:56px;background:#315f7d;color:#fff;box-shadow:0 4px 0 #1d3d52}
 #leverBtn.up{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
 #soundBtn{padding:11px 16px;font-size:16px;background:rgba(46,26,10,.6);color:#fff8ec;border:2px solid rgba(255,232,190,.4)}
 #topHint{position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:rgba(255,240,210,.75);pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
@@ -30,7 +32,7 @@ button{font-family:inherit;font-weight:800;border:none;border-radius:999px;curso
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));z-index:10;padding:18px;text-align:center;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 .overlay>*:first-child{margin-top:auto}.overlay>*:last-child{margin-bottom:auto}.overlay.hidden{display:none}
 @media (orientation:portrait) and (min-width:500px){#bar{justify-content:center}#guardBtn{flex:none;width:150px}#leverBtn{min-width:96px;padding:11px 8px}}
-@media (orientation:landscape) and (max-height:500px){#app{flex-direction:row;align-items:stretch}#hud{width:150px;flex-direction:column;margin:0 6px 0 0}#stage{width:auto;flex:1}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{min-width:0;width:100%;padding:12px 2px;font-size:14px}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.score .pt{font-size:17px}.overlay{padding:10px 18px 10px 262px}.how{max-width:620px;column-count:2;column-gap:22px}}
+@media (orientation:landscape) and (max-height:500px){#fingerSpace{display:none}#app{flex-direction:row;align-items:stretch}#hud{width:150px;flex-direction:column;margin:0 6px 0 0}#stage{width:auto;flex:1;align-self:stretch}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{flex:none;min-width:0;width:100%;min-height:64px;padding:12px 2px;font-size:14px}#bar{height:auto}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.score .pt{font-size:17px}.overlay{padding:10px 110px 10px 170px}.how{max-width:620px;column-count:2;column-gap:22px}}
 h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;color:#ffe9a8;text-shadow:0 3px 0 #b26a00,0 6px 14px rgba(0,0,0,.5)}
 .sub{font-size:14px;line-height:1.5}.big{padding:14px 30px;font-size:20px;background:#ff9f2e;color:#4a2700;box-shadow:0 5px 0 #c46f00}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c46f00}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.rowlabel{font-size:13px;font-weight:800;color:#ffe9a8}
@@ -53,13 +55,13 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 </head>
 <body>
 <div id="app">
+<div id="fingerSpace"></div>
 <div id="hud"></div>
-<div id="bar"><button id="guardBtn" disabled>🛡 みはる</button><button id="leverBtn" aria-pressed="false" title="磁石の上げ下げ切替">⬆ 上げる</button><button id="soundBtn">🔊</button></div>
 <div id="stage">
-<canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を盤面より上へ</div><div id="toast"></div>
+<canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を上の余白へ</div><div id="toast"></div>
 <div class="overlay" id="titleOv">
 <h1>🎣 フィッシングポンド</h1>
-<div class="sub">指の下に糸と磁石が下がります。<br>上のバケツは、指を盤面の上へ。<br>そーっと運んで、バケツの上で下へ引っぱろう。</div>
+<div class="sub">指の約3cm下に竿先と糸が出ます。<br>上のバケツは、指を上の余白へ。<br>そーっと運んで、バケツの上で下へ引っぱろう。</div>
 <div class="fishline"><span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span><span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span></div>
 <div class="row" id="seatRow"><span class="rowlabel">あなたの席</span><button class="chip sel" data-seat="BL">↙ 左下</button><button class="chip" data-seat="BR">右下 ↘</button></div>
 <div class="row" id="modeRow"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
@@ -67,9 +69,9 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 <button class="big" id="startBtn">タップして釣り開始！</button>
 <button class="big sub2" id="onlineBtn">🌐 オンラインで対戦</button>
 <div class="how"><b>あそびかた</b><br>
-・指から約1.5cm下に磁石が出ます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>「⬆ 上げる」</b>で黒の上を通り、<b>「⬇ 下げる」</b>で釣れます。<br>
+・指の約3cm下に竿先と糸の接続部が出て、そこから糸が垂れます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>「⬆ 上げる」</b>で黒の上を通り、<b>「⬇ 下げる」</b>で釣れます。<br>
 ・池の魚は固定です（泳ぎません）。<b>青・黄・赤・ぬしは、しっぽ側から頭の向きへゆっくり動かすと食いつきます</b>。運ぶときもゆっくりなら外れにくいよ。<br>
-・魚の金属の点にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>下へ引っぱる</b>と入ります。<br>
+・魚の口先にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>下へ引っぱる</b>と入ります。<br>
 ・両隣のバケツから<b>横取り</b>できます。黒い魚がじゃまをしている所は、回り込んで狙おう。<br>
 ・自分のバケツの魚は<b>スワイプ</b>で並べ替えできます。黒を入口側に置くと守りになります。<br>
 ・黒2匹で全滅。同色4匹か5種類で即終了＋<b>ボーナス50点</b>。</div>
@@ -98,6 +100,8 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 </div>
 <div class="overlay hidden" id="resultOv"><h1 id="resultTitle">結果</h1><div id="resultList"></div><div id="rematchInfo"></div><button class="big" id="nextBtn">つぎへ</button><button class="chip" id="leaveBtn" style="display:none">部屋を出る</button></div>
 </div>
+<div id="bar"><button id="guardBtn" disabled>🛡 みはる</button><button id="leverBtn" aria-pressed="false" title="磁石の上げ下げ切替">⬆ 上げる</button><button id="soundBtn">🔊</button></div>
+<canvas id="rodCv"></canvas>
 </div>
 <script>
 /* ============================================================
@@ -654,7 +658,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 'use strict';
 /* フィッシングポンド原作再現改修
    原作PDF: 4枚パズルボード・中央の池・4隅バケツ・木の魚35匹。
-   操作: 指=竿先、約1.5cm下に糸/磁石。振り子物理、バケツ上を下へ引いて投入、
+   操作: 指の3cm下が竿先・糸接続、そこから糸。振り子物理、バケツ上を下へ引いて投入、
    自バケツ魚スワイプ配置、池/バケツ内は魚同士重ならない。 */
 const $=id=>document.getElementById(id);
 /* 【オンライン統合口】別班はここだけ使えば統合できる形にしておく。
@@ -709,38 +713,43 @@ function applySeat(){
   document.querySelectorAll('#seatRow .chip').forEach(b=>b.classList.toggle('sel',b.dataset.seat===seatChoice));
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let scale=1,dpr=1,lineLen=132; // 論理座標。実画面約1.5cm=56.7CSSpx
-const TOP_DOT_Y=44; // 最上バケツで最上に置かれた魚の金属点の目安（論理y）
+let scale=1,dpr=1,lineLen=104,fingerOffset=262; // 論理座標。指→竿先 約3cm=113.4CSSpx、糸 約1.2cm=45CSSpx
+let boardLeftPx=0,boardTopPx=0,lastViewW=0,lastViewH=0;
+const TOP_DOT_Y=44; // 最上バケツで最上に置かれた魚の口先の目安（論理y）
 function resize(){
+  /* iOSツールバー出入り（幅不変・高さだけ変化）では盤面を動かさない＝上スワイプ画面移動対策 */
+  if(lastViewW&&innerWidth===lastViewW&&Math.abs(innerHeight-lastViewH)<140&&scale>0.01)return;
+  lastViewW=innerWidth;lastViewH=innerHeight;
   const st=$('stage').getBoundingClientRect();
-  /* 横画面は盤面の上に指の帯を残す（下ギリギリは維持）。無いと糸が約2cmに縮み最上魚が指に隠れる */
-  const maxH=innerWidth>innerHeight?Math.max(240,st.height-64):st.height;
-  const s=Math.min(st.width/W,maxH/H);
+  const landscape=innerWidth>innerHeight;
+  /* 縦: 得点の上に指の帯150px以上を確保。横: 盤面上に指の帯140px */
+  const appH=$('app').getBoundingClientRect().height;
+  const maxH=landscape?Math.max(200,st.height-140)
+    :Math.max(200,appH-$('hud').offsetHeight-$('bar').offsetHeight-150);
+  const s=Math.min(st.width/W,maxH/H,640/W);
   dpr=Math.min(2,window.devicePixelRatio||1);
   cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';
   cv.width=Math.round(W*s*dpr);cv.height=Math.round(H*s*dpr);scale=s;
-  /* 竿距離: 基本は指の下約1.5cm。ただし指を画面最上部まで上げたとき
-     磁石が最上バケツの最上の魚（TOP_DOT_Y）へ届く長さを超えないよう上限を付ける。
-     縦画面は盤面が下寄せで上部に指を置く余白があるため1.5cmのまま届く。 */
-  const boardTopPx=cv.getBoundingClientRect().top;
-  const reachCap=TOP_DOT_Y+boardTopPx/Math.max(s,0.2);
-  lineLen=clamp(Math.min(56.7/Math.max(s,0.2),reachCap),46,190);
-  /* 回転・リサイズ後も自分の竿とCPUの糸長を追従させる（他人の人間は各自の入力で届く） */
+  fingerOffset=113.4/Math.max(s,0.15);
+  lineLen=clamp(45/Math.max(s,0.15),60,190);
+  const appR=$('app').getBoundingClientRect(),cvR=cv.getBoundingClientRect();
+  boardLeftPx=cvR.left-appR.left;boardTopPx=cvR.top-appR.top;
+  const rc=$('rodCv');
+  rc.width=Math.round(appR.width*dpr);rc.height=Math.round(appR.height*dpr);
   try{if(players.length)players.forEach(pl=>{if(isMeSeat(pl.i)||!pl.human)pl.lineLen=lineLen;});}catch(e){}
   if(typeof phase!=='undefined')updateTopHint();
 }
 addEventListener('resize',resize);
-addEventListener('orientationchange',()=>setTimeout(resize,60));
-if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+addEventListener('orientationchange',()=>{lastViewW=0;setTimeout(resize,60);});
 addEventListener('load',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('stage'));
 const KINDS={
- black:{name:'黒',color:'#2b2b33',light:'#555560',edge:'#101016',pts:10,stars:1,count:10,bond:1100,attach:46,dot:10,len:58,speed:13},
- white:{name:'白',color:'#f6f2e7',light:'#ffffff',edge:'#b9b09a',pts:5,stars:2,count:6,bond:900,attach:42,dot:9,len:64,speed:11},
- blue:{name:'青',color:'#2f7fe0',light:'#79b8ff',edge:'#17457e',pts:10,stars:3,count:6,bond:600,attach:36,dot:7.5,len:72,speed:15},
- yellow:{name:'黄',color:'#f5c518',light:'#ffe36e',edge:'#a67c00',pts:15,stars:4,count:6,bond:420,attach:31,dot:6.5,len:84,speed:12},
- red:{name:'赤',color:'#e03a2f',light:'#ff8a76',edge:'#7e1710',pts:20,stars:5,count:6,bond:340,attach:27,dot:5.5,len:92,speed:10},
- nushi:{name:'ぬし',color:'#fffdf4',light:'#ffffff',edge:'#c9a227',pts:50,stars:7,count:1,bond:210,attach:20,dot:4.5,len:104,speed:7}
+ black:{name:'黒',color:'#2b2b33',light:'#555560',edge:'#101016',pts:10,stars:1,count:10,bond:1100,attach:46,side:'#1c1c22',len:58,speed:13},
+ white:{name:'白',color:'#f6f2e7',light:'#ffffff',edge:'#b9b09a',pts:5,stars:2,count:6,bond:900,attach:42,side:'#cfc6ae',len:64,speed:11},
+ blue:{name:'青',color:'#2f7fe0',light:'#79b8ff',edge:'#17457e',pts:10,stars:3,count:6,bond:600,attach:36,side:'#1d5cab',len:72,speed:15},
+ yellow:{name:'黄',color:'#f5c518',light:'#ffe36e',edge:'#a67c00',pts:15,stars:4,count:6,bond:420,attach:31,side:'#c99700',len:84,speed:12},
+ red:{name:'赤',color:'#e03a2f',light:'#ff8a76',edge:'#7e1710',pts:20,stars:5,count:6,bond:340,attach:27,side:'#b02a20',len:92,speed:10},
+ nushi:{name:'ぬし',color:'#fffdf4',light:'#ffffff',edge:'#c9a227',pts:50,stars:7,count:1,bond:210,attach:20,side:'#d8c690',len:104,speed:7}
 };
 const KIND_KEYS=Object.keys(KINDS);
 let NAMES=['あなた','CPU あお','CPU みどり','CPU むらさき']; // オンライン表示回転で一時差し替え
@@ -752,10 +761,10 @@ const pointer={x:450,y:300,px:450,py:300,down:false,active:false,vx:0,vy:0,downA
 let leverDown=true,inputMode=null,dragFish=null,dragOff={x:0,y:0},activePointerId=null,lastBlockToast=0,lastSwingSnd=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function fishLen(f){return KINDS[f.kind].len*(f.state==='bucket'?0.58:1);}
-function fishWid(f){return fishLen(f)*0.36;}
+function fishWid(f){return fishLen(f)*0.41;}
 function capsule(f){
-  const L=fishLen(f),dx=Math.cos(f.ang),dy=Math.sin(f.ang),e=L*0.48;
-  return {ax:f.x-dx*e,ay:f.y-dy*e,bx:f.x+dx*e,by:f.y+dy*e,r:fishWid(f)*0.52};
+  const L=fishLen(f),dx=Math.cos(f.ang),dy=Math.sin(f.ang),e=L*0.43;
+  return {ax:f.x-dx*e,ay:f.y-dy*e,bx:f.x+dx*e,by:f.y+dy*e,r:L*0.19}; // 判定は描画幅と分離
 }
 function segPointDist(px,py,ax,ay,bx,by){
   const vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1;
@@ -773,17 +782,18 @@ function capsuleDist(f,g){
   /* 外接円で明らかに離れている組は下限値を返す（<3/<5判定には影響しない）。
      配置・分離で全ペアを何百周も回すため、ここが開始時の固まりを決める。 */
   const Lf=fishLen(f),Lg=fishLen(g);
-  const reach=Lf*0.48+fishWid(f)*0.52+Lg*0.48+fishWid(g)*0.52;
+  const reach=Lf*0.62+Lg*0.62;
   const cd=Math.hypot(f.x-g.x,f.y-g.y);
   if(cd-reach>=5)return cd-reach;
   const a=capsule(f),b=capsule(g);
   return segSegDist({x:a.ax,y:a.ay},{x:a.bx,y:a.by},{x:b.ax,y:b.ay},{x:b.bx,y:b.by})-a.r-b.r;
 }
 function overlaps(f,g,pad=3){return capsuleDist(f,g)<pad;}
-function metalDot(f){
+function mouthPoint(f){ // 金属は口先端の端面。上面からは見えないので描かない
   const L=fishLen(f);
-  return {x:f.x+Math.cos(f.ang)*L*0.40,y:f.y+Math.sin(f.ang)*L*0.40};
+  return {x:f.x+Math.cos(f.ang)*L*0.49,y:f.y+Math.sin(f.ang)*L*0.49};
 }
+const metalDot=mouthPoint;
 function newPlayer(i){
   const b=BUCKETS[i];
   return {i,bucket:b,score:0,total:0,human:humanSeats.has(i),lineLen,leverDown:true,
@@ -954,7 +964,7 @@ function updateHud(){
     gb.disabled=phase!=='play'||(!guarding&&(me.mustCatch||me.carry||me.carry2));
     gb.style.visibility=phase==='play'?'visible':'hidden';
     gb.classList.toggle('on',guarding);
-    gb.textContent=guarding?'🛡 みはり中（タップで釣りへ）':me.mustCatch?'🛡 1匹釣るまで見張れない':'🛡 みはる';
+    gb.textContent=guarding?'🛡 みはり中':me.mustCatch?'🛡 見張れない':'🛡 みはる';
   }
 }
 function updateTopHint(){
@@ -970,12 +980,15 @@ function toLogical(e){
   /* 指は盤面より上（HUD付近）にも置ける。最上バケツの最上の魚へ竿が届くため
      yは負の論理座標を許す（磁石自体は盤面内にクランプされる）。 */
   return {x:clamp((e.clientX-r.left)/r.width*W,-60,W+60),
-          y:clamp((e.clientY-r.top)/r.height*H,-lineLen-60,H)};
+          y:clamp((e.clientY-r.top)/r.height*H,-fingerOffset-lineLen-500,H)};
 }
 const stageEl=$('app');
 /* 画面ロック: ドラッグでページがスクロール／引っぱり更新／ピンチ拡大に奪われない */
 document.addEventListener('touchmove',e=>{
-  if(phase==='play'||!(e.target.closest&&e.target.closest('.overlay')))e.preventDefault();
+  if(phase==='play'||!(e.target.closest&&e.target.closest('.overlay,input')))e.preventDefault();
+},{passive:false});
+document.addEventListener('touchstart',e=>{
+  if(phase==='play'&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -1014,14 +1027,14 @@ stageEl.addEventListener('pointerdown',e=>{
     inputMode='fish';
     if(online&&NET&&!NET.isHost){if(localGuard){localGuard=false;updateHud();}}
     else if(me.guarding){me.guarding=false;me.mustCatch=true;updateHud();}
-    // 指の下約1.5cmに糸と磁石が出現。連打ワープ防止に距離に応じた待ちを入れる。
-    const cpt=displayToCanonical(pt.x,pt.y);
-    const cmag=displayToCanonical(pt.x,pt.y+lineLen);
+    // 指の3cm下に竿先、糸と磁石が出現。連打ワープ防止に距離に応じた待ちを入れる。
+    const cpt=displayToCanonical(pt.x,pt.y+fingerOffset); // 竿先=指の3cm下
+    const cmag=displayToCanonical(pt.x,pt.y+fingerOffset+lineLen);
     const jump=Math.hypot(cmag.x-me.magnet.x,cmag.y-me.magnet.y);
     me.inputDown=true;me.inputMode='fish';me.pull=0;me.inputAnchor.x=cpt.x;me.inputAnchor.y=cpt.y;
     me.anchorTarget.x=cpt.x;me.anchorTarget.y=cpt.y;
     if(online&&NET&&!NET.isHost){
-      predict={anchor:{x:pt.x,y:pt.y},magnet:{x:clamp(pt.x,18,W-18),y:clamp(pt.y+lineLen,18,H-18),px:0,py:0}};
+      predict={anchor:{x:pt.x,y:pt.y+fingerOffset},magnet:{x:clamp(pt.x,18,W-18),y:clamp(pt.y+fingerOffset+lineLen,18,H-18),px:0,py:0}};
       predict.magnet.px=predict.magnet.x;predict.magnet.py=predict.magnet.y;
       sendLocalInput(true);
     }else if(!me.carry&&!me.carry2){
@@ -1041,7 +1054,7 @@ stageEl.addEventListener('pointermove',e=>{
   pointer.vx=(pt.x-pointer.x)/pdt;pointer.vy=(pt.y-pointer.y)/pdt; // イベント頻度に依存しない実速度
   const meM=players[mySeat];
   if(meM){const cv2=displayVecToCanonical(pointer.vx,pointer.vy);meM.inputVel.x=cv2.x;meM.inputVel.y=cv2.y;
-    const cpt2=displayToCanonical(pt.x,pt.y);meM.inputAnchor.x=cpt2.x;meM.inputAnchor.y=cpt2.y;meM.pull=pointer.pull;}
+    const cpt2=displayToCanonical(pt.x,pt.y+fingerOffset);meM.inputAnchor.x=cpt2.x;meM.inputAnchor.y=cpt2.y;meM.pull=pointer.pull;}
   const myMagDisp=(online&&predict)?predict.magnet:(meM?canonicalToDisplay(meM.magnet.x,meM.magnet.y):pt); // ゲストは予測磁石でpull判定
   const myBucketDisp=online?SEATS[seatChoice]:(meM?meM.bucket:pt);
   if(inputMode==='fish'&&meM&&meM.carry&&dist(myMagDisp,myBucketDisp)<BUCKET_R+24){
@@ -1180,7 +1193,7 @@ function stepMagnet(p,dt){
     if(p.inputMode==='fish'&&p.inputDown){p.anchorTarget.x=p.inputAnchor.x;p.anchorTarget.y=p.inputAnchor.y;}
     else if(p.guarding){p.anchorTarget.x=p.bucket.x-p.grav.x*p.lineLen;p.anchorTarget.y=p.bucket.y-p.grav.y*p.lineLen;}
     const adx=p.anchorTarget.x-p.anchor.x,ady=p.anchorTarget.y-p.anchor.y,ad=Math.hypot(adx,ady);
-    const maxMove=1150*dt;
+    const maxMove=(isMeSeat(p.i)&&p.inputDown)?1e9:1150*dt; // 自分は指に即時追従、根元も同距離
     if(ad>maxMove){p.anchor.x+=adx/ad*maxMove;p.anchor.y+=ady/ad*maxMove;}
     else{p.anchor.x=p.anchorTarget.x;p.anchor.y=p.anchorTarget.y;}
   }else{
@@ -1396,7 +1409,7 @@ function stepCarry(p,dt){
     // 頭を上にして磁石球の下にぶら下がる
     const side=key==='carry2'?30:0;
     const sway=Math.sin(elapsed*5+p.i*2)*Math.min(12,p.speed*0.025);
-    const g=p.grav,tx2=g.y,ty2=-g.x,drop=fishLen(f)*0.40+12;
+    const g=p.grav,tx2=g.y,ty2=-g.x,drop=fishLen(f)*0.50+10;
     f.x=p.magnet.x+g.x*drop+tx2*(sway+side);
     f.y=p.magnet.y+g.y*drop+ty2*(sway+side);
     const sideRel=((p.magnet.x-p.anchor.x)*tx2+(p.magnet.y-p.anchor.y)*ty2)/p.lineLen;
@@ -1551,87 +1564,106 @@ function drawBoard(){
   });
 }
 function fishPath(L,Wd){
+  /* 現物: 平らな口先端・太い頭部・くびれ・細く平らな尾端。目/ヒレなし */
   ctx.beginPath();
-  ctx.moveTo(-0.50*L,-0.17*Wd);
-  ctx.lineTo(-0.30*L,-0.19*Wd);
-  ctx.bezierCurveTo(-0.12*L,-0.20*Wd,0.02*L,-0.30*Wd,0.18*L,-0.43*Wd);
-  ctx.bezierCurveTo(0.32*L,-0.52*Wd,0.46*L,-0.48*Wd,0.50*L,-0.30*Wd);
-  ctx.quadraticCurveTo(0.53*L,0,0.50*L,0.30*Wd);
-  ctx.bezierCurveTo(0.46*L,0.48*Wd,0.32*L,0.52*Wd,0.18*L,0.43*Wd);
-  ctx.bezierCurveTo(0.02*L,0.30*Wd,-0.12*L,0.20*Wd,-0.30*L,0.19*Wd);
-  ctx.lineTo(-0.50*L,0.17*Wd);
-  ctx.quadraticCurveTo(-0.53*L,0,-0.50*L,-0.17*Wd);
+  ctx.moveTo(-0.50*L,-0.235*Wd);
+  ctx.bezierCurveTo(-0.42*L,-0.23*Wd,-0.34*L,-0.21*Wd,-0.26*L,-0.195*Wd);
+  ctx.bezierCurveTo(-0.14*L,-0.17*Wd,-0.06*L,-0.30*Wd,0.08*L,-0.44*Wd);
+  ctx.bezierCurveTo(0.18*L,-0.52*Wd,0.30*L,-0.51*Wd,0.40*L,-0.44*Wd);
+  ctx.bezierCurveTo(0.47*L,-0.39*Wd,0.50*L,-0.35*Wd,0.50*L,-0.31*Wd);
+  ctx.lineTo(0.50*L,0.31*Wd);
+  ctx.bezierCurveTo(0.50*L,0.35*Wd,0.47*L,0.39*Wd,0.40*L,0.44*Wd);
+  ctx.bezierCurveTo(0.30*L,0.51*Wd,0.18*L,0.52*Wd,0.08*L,0.44*Wd);
+  ctx.bezierCurveTo(-0.06*L,0.30*Wd,-0.14*L,0.17*Wd,-0.26*L,0.195*Wd);
+  ctx.bezierCurveTo(-0.34*L,0.21*Wd,-0.42*L,0.23*Wd,-0.50*L,0.235*Wd);
   ctx.closePath();
 }
 function drawFish(f){
-  const d=KINDS[f.kind],L=fishLen(f),Wd=fishWid(f),thick=Math.max(4,L*0.085);
+  const d=KINDS[f.kind],L=fishLen(f),Wd=fishWid(f),thick=clamp(Wd*0.30,5,13);
+  // 影と側面は画面下方向へ固定（魚の向きで回らない）
+  ctx.save();ctx.translate(f.x+3,f.y+thick+6);ctx.rotate(f.ang);fishPath(L,Wd);
+  ctx.fillStyle='rgba(70,50,20,.22)';ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(f.x,f.y+thick);ctx.rotate(f.ang);fishPath(L,Wd);
+  ctx.fillStyle=d.side||d.edge;ctx.fill();ctx.restore();
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.ang);
-  // 影と側面（木ブロックの厚み）
-  ctx.save();ctx.translate(4,8);fishPath(L,Wd);ctx.fillStyle='rgba(70,50,20,.25)';ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(0,thick);fishPath(L,Wd);ctx.fillStyle=d.edge;ctx.fill();ctx.restore();
   const g=ctx.createLinearGradient(-L/2,-Wd/2,L/2,Wd/2);
   g.addColorStop(0,d.light);g.addColorStop(0.45,d.color);g.addColorStop(1,d.color);
   fishPath(L,Wd);ctx.fillStyle=g;ctx.fill();
-  ctx.strokeStyle=d.edge;ctx.lineWidth=2;ctx.stroke();
-  // 木目と面取り
+  ctx.strokeStyle=d.edge;ctx.lineWidth=1.6;ctx.stroke();
   ctx.save();fishPath(L,Wd);ctx.clip();
-  ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;
-  [-0.18,0.02,0.2].forEach(k=>{ctx.beginPath();ctx.moveTo(-L*0.46,Wd*k);ctx.quadraticCurveTo(0,Wd*(k+0.08),L*0.44,Wd*k);ctx.stroke();});
-  ctx.strokeStyle='rgba(0,0,0,.08)';
-  ctx.beginPath();ctx.moveTo(-L*0.4,Wd*0.28);ctx.quadraticCurveTo(0,Wd*0.36,L*0.4,Wd*0.24);ctx.stroke();
+  ctx.lineWidth=1.6;
+  [-0.26,-0.09,0.09,0.26].forEach((k,i)=>{
+    ctx.strokeStyle=i%2?'rgba(255,255,255,.10)':'rgba(60,35,10,.07)';
+    ctx.beginPath();ctx.moveTo(-L*0.44,Wd*k);
+    ctx.quadraticCurveTo(0,Wd*(k+0.05),L*0.42,Wd*k);ctx.stroke();});
+  ctx.strokeStyle=f.kind==='nushi'?'rgba(201,162,39,.8)':'rgba(255,255,255,.28)';
+  ctx.lineWidth=f.kind==='nushi'?2.6:1.6;
+  ctx.beginPath();ctx.moveTo(-L*0.46,-Wd*0.20);
+  ctx.bezierCurveTo(-L*0.1,-Wd*0.34,L*0.25,-Wd*0.50,L*0.46,-Wd*0.34);ctx.stroke();
   ctx.restore();
-  ctx.save();ctx.scale(0.93,0.88);fishPath(L,Wd);
-  ctx.strokeStyle=f.kind==='nushi'?'rgba(201,162,39,.85)':'rgba(255,255,255,.32)';
-  ctx.lineWidth=f.kind==='nushi'?3:2;ctx.stroke();ctx.restore();
-  // 金属の点（頭部）
-  const dotR=Math.max(d.dot*(f.state==='bucket'?0.72:1),4.5);
-  const mg=ctx.createRadialGradient(L*0.40-2,-2,1,L*0.40,0,dotR);
-  mg.addColorStop(0,'#fff');mg.addColorStop(0.6,'#c8ccd4');mg.addColorStop(1,'#7d838f');
-  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(L*0.40,0,dotR,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='rgba(60,60,70,.65)';ctx.lineWidth=1;ctx.stroke();
   ctx.restore();
+  // 金属は口先端の端面にあるため上面には描かない
   if(f.state==='carry'&&f.bond<0.85){
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(f.x-26,f.y-L*0.62-14,52,7);
     ctx.fillStyle=f.bond>0.45?'#ffd94d':'#ff5040';ctx.fillRect(f.x-25,f.y-L*0.62-13,50*f.bond,5);
   }
   const me0=players[0];
   if(me0&&me0.biteFish===f&&me0.bite>0&&f.state!=='carry'){
-    const dot=metalDot(f);
+    const dot=mouthPoint(f);
     ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(dot.x,dot.y,17,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(dot.x,dot.y,15,0,Math.PI*2);ctx.stroke();
     ctx.strokeStyle='#ffd94d';
-    ctx.beginPath();ctx.arc(dot.x,dot.y,17,-Math.PI/2,-Math.PI/2+Math.PI*2*me0.bite);ctx.stroke();
+    ctx.beginPath();ctx.arc(dot.x,dot.y,15,-Math.PI/2,-Math.PI/2+Math.PI*2*me0.bite);ctx.stroke();
   }
   if(dragFish===f){
     ctx.strokeStyle='#ffd94d';ctx.lineWidth=4;ctx.setLineDash([8,6]);
     ctx.beginPath();ctx.arc(f.x,f.y,L*0.56,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   }
 }
-function drawRodAndMagnet(p){
-  const m=p.magnet,a=p.anchor;
-  // 竿：自分の隅方向から竿先へ（魚より下に描くため別パスで先に呼ぶ）
-  const corner=p.bucket;
-  const dx=a.x-corner.x,dy=a.y-corner.y,L=Math.hypot(dx,dy)||1;
-  /* 自分の竿は自席の隅から竿先まで一本（最上魚に届く長さが見える）。CPUは短い竿 */
-  const rodLen=p.i===0?L:Math.min(150,L);
-  const bx=a.x-dx/L*rodLen,by=a.y-dy/L*rodLen;
-  ctx.strokeStyle='rgba(95,39,24,.88)';ctx.lineCap='round';
-  ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx,by);
-  ctx.lineTo(bx+dx/L*rodLen*0.55,by+dy/L*rodLen*0.55);ctx.stroke();
-  ctx.lineWidth=5;ctx.beginPath();
-  ctx.moveTo(bx+dx/L*rodLen*0.55,by+dy/L*rodLen*0.55);ctx.lineTo(a.x,a.y);ctx.stroke();
-  ctx.strokeStyle='rgba(255,200,160,.35)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(bx,by-2);ctx.lineTo(a.x,a.y-2);ctx.stroke();
-  // 糸
+function drawRodAndMagnet(p,rctx){
+  const c=rctx||ctx,m=p.magnet,a=p.anchor;
+  /* 竿: 固定長300論理px（旧CPU上限150の2倍）。根元は接続点から席隅方向へ、
+     指と同距離・同方向に平行移動。糸を降ろす(z=0)と浅く傾き、上げる(z=1)と立つ */
+  const sx=p.bucket.x<450?-1:1,sy=p.bucket.y<450?-1:1;
+  const theta=(26+22*p.z)*Math.PI/180,rodLen=300;
+  const bx=a.x+sx*Math.cos(theta)*rodLen,by=a.y+sy*Math.sin(theta)*rodLen;
+  const bend=p.carry?14:5;
+  c.strokeStyle=p.i===0?'rgba(95,39,24,.92)':'rgba(95,39,24,.72)';c.lineCap='round';
+  c.lineWidth=p.i===0?10:8;c.beginPath();c.moveTo(bx,by);
+  c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend,bx+(a.x-bx)*0.55,by+(a.y-by)*0.55);c.stroke();
+  c.lineWidth=p.i===0?5:4;c.beginPath();
+  c.moveTo(bx+(a.x-bx)*0.55,by+(a.y-by)*0.55);
+  c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend,a.x,a.y);c.stroke();
+  c.strokeStyle='rgba(255,200,160,.35)';c.lineWidth=2;
+  c.beginPath();c.moveTo(bx,by-2);c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend-2,a.x,a.y-2);c.stroke();
+  // グリップ（根元側）
+  c.strokeStyle='rgba(60,30,16,.9)';c.lineWidth=p.i===0?11:9;c.beginPath();c.moveTo(bx,by);
+  c.lineTo(bx+(a.x-bx)*0.22,by+(a.y-by)*0.22);c.stroke();
+  // 糸（接続点→磁石）
   const sag=(p.carry?0.35:1)*Math.min(22,dist(a,m)*0.07);
-  ctx.strokeStyle=p.i===0?'rgba(70,55,40,.9)':'rgba(70,55,40,.62)';
-  ctx.lineWidth=p.i===0?2.2:1.5;
-  ctx.beginPath();ctx.moveTo(a.x,a.y);
-  ctx.quadraticCurveTo((a.x+m.x)/2,(a.y+m.y)/2+sag,m.x,m.y-15);ctx.stroke();
+  c.strokeStyle=p.i===0?'rgba(70,55,40,.9)':'rgba(70,55,40,.62)';
+  c.lineWidth=p.i===0?2.2:1.5;
+  c.beginPath();c.moveTo(a.x,a.y);
+  c.quadraticCurveTo((a.x+m.x)/2,(a.y+m.y)/2+sag,m.x,m.y-15);c.stroke();
+  // 接続部の結び目
+  c.fillStyle='#6b4a2a';c.beginPath();c.arc(a.x,a.y,5,0,Math.PI*2);c.fill();
   if(p.i===0&&inputMode==='fish'&&pointer.down){
-    ctx.strokeStyle='#ffd94d';ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(a.x,a.y,13,0,Math.PI*2);ctx.stroke();
+    c.strokeStyle='#ffd94d';c.lineWidth=3;
+    c.beginPath();c.arc(a.x,a.y,11,0,Math.PI*2);c.stroke();
   }
+}
+function drawRodsOverlay(){
+  const rc=$('rodCv');if(!rc||!rc.width)return;
+  const r=rc.getContext('2d');
+  r.setTransform(1,0,0,1,0,0);r.clearRect(0,0,rc.width,rc.height);
+  if(phase!=='play')return;
+  {const appR=$('app').getBoundingClientRect(),cvR=cv.getBoundingClientRect();
+   boardLeftPx=cvR.left-appR.left;boardTopPx=cvR.top-appR.top;
+   const w=Math.round(appR.width*dpr),h=Math.round(appR.height*dpr);
+   if(rc.width!==w||rc.height!==h){rc.width=w;rc.height=h;}}
+  // 盤面論理座標へ変換（盤外の竿・接続点も切れずに見える）
+  r.setTransform(dpr*scale,0,0,dpr*scale,dpr*boardLeftPx,dpr*boardTopPx);
+  players.forEach(p=>drawRodAndMagnet(p,r));
 }
 function drawMagnetBall(p){
   const m=p.magnet;
@@ -1654,11 +1686,11 @@ function drawMagnetBall(p){
 function draw(){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
   drawBoard();
-  players.forEach(drawRodAndMagnet);
   fishes.filter(f=>f.state==='bucket').forEach(drawFish);
   fishes.filter(f=>f.state==='pond').forEach(drawFish);
   fishes.filter(f=>f.state==='carry').forEach(drawFish);
   players.forEach(drawMagnetBall);
+  drawRodsOverlay();
 }
 /* ---------- メインループ ---------- */
 function loop(t){
@@ -2128,8 +2160,8 @@ function sendSnapshotNow(){
 }
 function collectLocalInput(downEdge){
   const me=players[mySeat];
-  const anchorC=displayToCanonical(pointer.x,pointer.y);
-  const magnetC=displayToCanonical(pointer.x,pointer.y+lineLen);
+  const anchorC=displayToCanonical(pointer.x,pointer.y+fingerOffset);
+  const magnetC=displayToCanonical(pointer.x,pointer.y+fingerOffset+lineLen);
   const velC=displayVecToCanonical(pointer.vx,pointer.vy);
   let arrange=null;
   if(inputMode==='arrange'&&dragFish){
@@ -2237,7 +2269,7 @@ function guestStep(dt){
     if(phase==='play'&&inputMode==='fish'&&pointer.down){
       if(!predict){
         const me=players[mySeat],md=canonicalToDisplay(me.magnet.x,me.magnet.y);
-        predict={anchor:{x:pointer.x,y:pointer.y},
+        predict={anchor:{x:pointer.x,y:pointer.y+fingerOffset},
           magnet:{x:md.x,y:md.y,px:md.x,py:md.y}};
       }
       stepPredict(dt);
@@ -2268,10 +2300,10 @@ function guestStep(dt){
 }
 function stepPredict(dt){
   const m=predict.magnet;
-  const adx=pointer.x-predict.anchor.x,ady=pointer.y-predict.anchor.y,ad=Math.hypot(adx,ady);
-  const maxMove=1150*dt;
+  const adx=pointer.x-predict.anchor.x,ady=(pointer.y+fingerOffset)-predict.anchor.y,ad=Math.hypot(adx,ady);
+  const maxMove=1e9;
   if(ad>maxMove){predict.anchor.x+=adx/ad*maxMove;predict.anchor.y+=ady/ad*maxMove;}
-  else{predict.anchor.x=pointer.x;predict.anchor.y=pointer.y;}
+  else{predict.anchor.x=pointer.x;predict.anchor.y=pointer.y+fingerOffset;}
   const sub=3,sdt=dt/sub;
   for(let s=0;s<sub;s++){
     const vx=(m.x-m.px)*0.992,vy=(m.y-m.py)*0.992;
@@ -2402,7 +2434,7 @@ window.__FP__={get players(){return players},get fishes(){return fishes},get pha
  get layout(){const r=cv.getBoundingClientRect();
    return {boardTop:r.top,boardBottom:r.bottom,boardLeft:r.left,boardWidth:r.width,
      viewW:innerWidth,viewH:innerHeight,bottomGap:innerHeight-r.bottom,scale,lineLen,
-     linePx:lineLen*scale};},
+     linePx:lineLen*scale,fingerOffset,fingerPx:fingerOffset*scale,barTop:document.getElementById('bar').getBoundingClientRect().top,hudBottom:document.getElementById('hud').getBoundingClientRect().bottom};},
  online:{version:1,on:(ev,fn)=>FPEvents.on(ev,fn),snapshot:fpSnapshot,
    get isOnline(){return online},get net(){return NET},get mySeat(){return mySeat},
    get humanSeats(){return [...humanSeats]},get started(){return onlineStarted}},
@@ -2417,7 +2449,7 @@ if(qs.has('demo')){startGame();for(let n=0;n<90;n++)step(1/30);}
 if(qs.has('auto')){
   startGame();
   const autoSec=parseInt(qs.get('auto'))||60;
-  // 自動確認用：指アンカーを魚の上へ、運搬時は自バケツ上で下へ引く
+  // 自動確認用：指を魚の上へ（竿先は指の3cm下）、運搬時は自バケツ上で下へ引く
   inputMode='fish';pointer.down=true;pointer.active=true;
   players[0].inputDown=true;players[0].inputMode='fish';
   for(let n=0;n<autoSec*30&&phase==='play';n++){
@@ -2427,13 +2459,13 @@ if(qs.has('auto')){
     // 釣りにくい魚はしっぽ側から頭方向へゆっくり、という実操作を再現する
     const dest=me.carry?{x:me.bucket.x,y:me.bucket.y+30}:
       (targetFish?metalDot(targetFish):me.bucket);
-    const tx=dest.x,ty=dest.y-lineLen;
+    const tx=dest.x,ty=dest.y-lineLen-fingerOffset; // pointer=指
     const dx=tx-pointer.x,dy=ty-pointer.y,d=Math.hypot(dx,dy)||1;
     const sp=me.carry?6.5:(d<90?2.2:10);
     const mx=dx/d*Math.min(d,sp),my=dy/d*Math.min(d,sp);
     pointer.x+=mx;pointer.y+=my;
     pointer.vx=mx*30;pointer.vy=my*30;
-    me.inputAnchor.x=pointer.x;me.inputAnchor.y=pointer.y;
+    me.inputAnchor.x=pointer.x;me.inputAnchor.y=pointer.y+fingerOffset;
     me.inputVel.x=pointer.vx;me.inputVel.y=pointer.vy;
     if(me.carry&&dist(me.magnet,me.bucket)<BUCKET_R+18)pointer.pull+=8;
     me.pull=pointer.pull;
