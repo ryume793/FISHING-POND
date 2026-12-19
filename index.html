@@ -10,15 +10,18 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;in
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#6d421d,#96602c 55%,#6d421d);color:#fff8ec;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* ボードは画面下ギリギリ（下端はセーフエリアのみ）。操作バーは上部へ移した */
 #app{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;touch-action:none;padding:calc(4px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#fingerSpace{flex:1;min-height:0;touch-action:none}
-#hud{width:min(98vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:5px;flex:none;pointer-events:none;touch-action:none;position:relative;z-index:6}
-.score{flex:1;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;padding:4px 2px;text-align:center;line-height:1.15;min-width:0}
-.score .nm{font-size:11px;font-weight:700;white-space:nowrap}.score .pt{font-size:19px;font-weight:800;white-space:nowrap}.score .pt small{font-size:11px;opacity:.9}.score .bk{font-size:11px;white-space:nowrap;overflow:hidden}.score.me{border-color:#ffd94d;background:rgba(90,55,8,.65)}
-#mid{flex:1.05;display:flex;flex-direction:column;justify-content:center;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;text-align:center;padding:2px}
-#time{font-size:24px;font-weight:800;line-height:1}#setinfo{font-size:11px;opacity:.9}
+/* 得点板: バケツと同じ四隅配置＋真ん中に時計/ラウンド。上側の余白を埋める。
+   指は得点板の上にも置ける（pointer-events:noneで操作は素通し） */
+#hud{width:min(98vw,640px);flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:1fr auto 1fr;gap:6px;margin-bottom:5px;pointer-events:none;touch-action:none;position:relative;z-index:6}
+.score{width:100%;max-width:190px;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:14px;padding:7px 4px;text-align:center;line-height:1.18;min-width:0}
+.score .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}.score .pt{font-size:27px;font-weight:800;white-space:nowrap}.score .pt small{font-size:12px;opacity:.9}.score .bk{font-size:12px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;min-height:1.18em}.score.me{border-color:#ffd94d;background:rgba(90,55,8,.65)}
+.score.cTL{grid-area:1/1;justify-self:start;align-self:start}.score.cTR{grid-area:1/3;justify-self:end;align-self:start}
+.score.cBL{grid-area:3/1;justify-self:start;align-self:end}.score.cBR{grid-area:3/3;justify-self:end;align-self:end}
+#mid{grid-area:2/2;justify-self:center;align-self:center;display:flex;flex-direction:column;justify-content:center;background:rgba(46,26,10,.6);border:2px solid rgba(255,232,190,.4);border-radius:16px;text-align:center;padding:8px 18px}
+#time{font-size:36px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}#setinfo{font-size:13px;font-weight:700;opacity:.92;white-space:nowrap}
 #stage{position:relative;width:100%;flex:none;min-height:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
 canvas{display:block;border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.45);touch-action:none}
-#rodCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;border-radius:0;box-shadow:none}
+#rodCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;border-radius:0;box-shadow:none}
 #bar{width:min(98vw,640px);height:64px;display:flex;gap:8px;margin-top:5px;align-items:center;position:relative;z-index:11;flex:none}
 button{font-family:inherit;font-weight:800;border:none;border-radius:999px;cursor:pointer;touch-action:none}
 #guardBtn{flex:1;padding:11px 4px;font-size:15px;white-space:nowrap;overflow:hidden;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
@@ -31,8 +34,9 @@ button{font-family:inherit;font-weight:800;border:none;border-radius:999px;curso
 #toast{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:rgba(30,18,6,.9);padding:10px 18px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none;z-index:5;text-align:center}
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));z-index:10;padding:18px;text-align:center;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 .overlay>*:first-child{margin-top:auto}.overlay>*:last-child{margin-bottom:auto}.overlay.hidden{display:none}
+@media (orientation:portrait) and (max-height:720px){.score{padding:4px 2px}.score .nm{font-size:11px}.score .pt{font-size:20px}.score .bk{font-size:11px}#mid{padding:4px 12px}#time{font-size:26px}#setinfo{font-size:11px}}
 @media (orientation:portrait) and (min-width:500px){#bar{justify-content:center}#guardBtn{flex:none;width:150px}#leverBtn{min-width:96px;padding:11px 8px}}
-@media (orientation:landscape) and (max-height:500px){#fingerSpace{display:none}#app{flex-direction:row;align-items:stretch}#hud{width:150px;flex-direction:column;margin:0 6px 0 0}#stage{width:auto;flex:1;align-self:stretch}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{flex:none;min-width:0;width:100%;min-height:64px;padding:12px 2px;font-size:14px}#bar{height:auto}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.score .pt{font-size:17px}.overlay{padding:10px 110px 10px 170px}.how{max-width:620px;column-count:2;column-gap:22px}}
+@media (orientation:landscape) and (max-height:500px){#app{flex-direction:row;align-items:stretch}#hud{width:168px;flex:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto 1fr;margin:0 6px 0 0}.score{width:100%;padding:5px 2px}.score .nm{font-size:10px}.score .pt{font-size:19px}.score .bk{font-size:10px}.score.cTL{grid-area:1/1}.score.cTR{grid-area:1/2}.score.cBL{grid-area:3/1}.score.cBR{grid-area:3/2}#mid{grid-area:2/1/3/3;padding:6px 4px}#time{font-size:28px}#stage{width:auto;flex:1;align-self:stretch}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{flex:none;min-width:0;width:100%;min-height:64px;padding:12px 2px;font-size:14px}#bar{height:auto}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.overlay{padding:10px 110px 10px 170px}.how{max-width:620px;column-count:2;column-gap:22px}}
 h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;color:#ffe9a8;text-shadow:0 3px 0 #b26a00,0 6px 14px rgba(0,0,0,.5)}
 .sub{font-size:14px;line-height:1.5}.big{padding:14px 30px;font-size:20px;background:#ff9f2e;color:#4a2700;box-shadow:0 5px 0 #c46f00}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c46f00}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.rowlabel{font-size:13px;font-weight:800;color:#ffe9a8}
@@ -55,13 +59,12 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 </head>
 <body>
 <div id="app">
-<div id="fingerSpace"></div>
 <div id="hud"></div>
 <div id="stage">
-<canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を上の余白へ</div><div id="toast"></div>
+<canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を得点板の方へ</div><div id="toast"></div>
 <div class="overlay" id="titleOv">
 <h1>🎣 フィッシングポンド</h1>
-<div class="sub">指の約3cm下に竿先と糸が出ます。<br>上のバケツは、指を上の余白へ。<br>そーっと運んで、バケツの上で下へ引っぱろう。</div>
+<div class="sub">指の約3cm下に竿先と糸が出ます。<br>上のバケツは、指を得点板の方へ。<br>そーっと運んで、バケツの上で魚をタップ！</div>
 <div class="fishline"><span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span><span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span></div>
 <div class="row" id="seatRow"><span class="rowlabel">あなたの席</span><button class="chip sel" data-seat="BL">↙ 左下</button><button class="chip" data-seat="BR">右下 ↘</button></div>
 <div class="row" id="modeRow"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
@@ -71,7 +74,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 <div class="how"><b>あそびかた</b><br>
 ・指の約3cm下に竿先と糸の接続部が出て、そこから糸が垂れます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>「⬆ 上げる」</b>で黒の上を通り、<b>「⬇ 下げる」</b>で釣れます。<br>
 ・池の魚は固定です（泳ぎません）。<b>青・黄・赤・ぬしは、しっぽ側から頭の向きへゆっくり動かすと食いつきます</b>。運ぶときもゆっくりなら外れにくいよ。<br>
-・魚の口先にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>下へ引っぱる</b>と入ります。<br>
+・魚の口先にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>魚をタップ</b>すると入ります（下へ引っぱっても入ります）。<br>
 ・両隣のバケツから<b>横取り</b>できます。黒い魚がじゃまをしている所は、回り込んで狙おう。<br>
 ・自分のバケツの魚は<b>スワイプ</b>で並べ替えできます。黒を入口側に置くと守りになります。<br>
 ・黒2匹で全滅。同色4匹か5種類で即終了＋<b>ボーナス50点</b>。</div>
@@ -182,10 +185,11 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       vx: clamp(Math.round(inp.vx || 0), -3000, 3000),
       vy: clamp(Math.round(inp.vy || 0), -3000, 3000),
       down: !!inp.down, downEdge: !!inp.downEdge, leverDeposit: !!inp.leverDeposit,
+      tapDeposit: !!inp.tapDeposit,
       pref: inp.pref === 'BR' ? 'BR' : 'BL',   // 表示席(重力方向の算出用)
       lever: inp.lever !== false,
       guard: !!inp.guard, pull: clamp(Math.round(inp.pull || 0), 0, 300),
-      lineLen: clamp(Math.round(inp.lineLen || 132), 46, 190),
+      lineLen: clamp(Math.round(inp.lineLen || 198), 69, 320),
       arrange: (inp.arrange && Number.isInteger(inp.arrange.fish) &&
                 inp.arrange.fish >= 0 && inp.arrange.fish < 35)
         ? { fish: inp.arrange.fish,
@@ -358,6 +362,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       if (this._pendingInput) {
         input.downEdge = !!(input.downEdge || this._pendingInput.downEdge);
         input.leverDeposit = !!(input.leverDeposit || this._pendingInput.leverDeposit);
+        input.tapDeposit = !!(input.tapDeposit || this._pendingInput.tapDeposit);
       }
       this._pendingInput = input;
       if (this._inputTimer) return;
@@ -683,7 +688,7 @@ let online=false,NET=null,mySeat=0,humanSeats=new Set([0]),rosterNames={};
 let remoteInput=[null,null,null,null],eventQueue=[],evSeq=0,onlineStarted=false;
 let snapPrev=null,snapCur=null,snapCurAt=0,guestSeenEv=new Set(),shownResultKey='';
 let rematchFlags=[false,false,false,false],localResult=null,snapAcc=0,createRetries=0;
-let localGuard=false,pendingLeverDeposit=false,predict=null,hostStartSnapSkip=false,inputSeq=0;
+let localGuard=false,pendingLeverDeposit=false,pendingTapDeposit=false,lastLocalDepositAt=-9,predict=null,hostStartSnapSkip=false,inputSeq=0;
 const isMeSeat=i=>i===mySeat;
 /* 人間の重力は「その人の画面の下向き」を正規座標へ変換したもの。
    正規座標の+Y固定だと回転席のゲストだけ糸が横に垂れてしまう。CPUは従来どおり+Y。 */
@@ -713,7 +718,7 @@ function applySeat(){
   document.querySelectorAll('#seatRow .chip').forEach(b=>b.classList.toggle('sel',b.dataset.seat===seatChoice));
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let scale=1,dpr=1,lineLen=104,fingerOffset=262; // 論理座標。指→竿先 約3cm=113.4CSSpx、糸 約1.2cm=45CSSpx
+let scale=1,dpr=1,lineLen=156,fingerOffset=262; // 論理座標。指→竿先 約3cm=113.4CSSpx、糸 約1.8cm=67.5CSSpx（旧1.2cmの1.5倍）
 let boardLeftPx=0,boardTopPx=0,lastViewW=0,lastViewH=0;
 const TOP_DOT_Y=44; // 最上バケツで最上に置かれた魚の口先の目安（論理y）
 function resize(){
@@ -721,17 +726,17 @@ function resize(){
   if(lastViewW&&innerWidth===lastViewW&&Math.abs(innerHeight-lastViewH)<140&&scale>0.01)return;
   lastViewW=innerWidth;lastViewH=innerHeight;
   const st=$('stage').getBoundingClientRect();
-  const landscape=innerWidth>innerHeight;
-  /* 縦: 得点の上に指の帯150px以上を確保。横: 盤面上に指の帯140px */
+  const landscape=innerWidth>innerHeight&&innerHeight<=500; // CSSの横レイアウト条件と揃える
+  /* 縦: 得点板（指の帯を兼ねる）を上に確保。横: 盤面上に指の帯188px（糸1.5倍でも最上バケツへ届く） */
   const appH=$('app').getBoundingClientRect().height;
-  const maxH=landscape?Math.max(200,st.height-140)
-    :Math.max(200,appH-$('hud').offsetHeight-$('bar').offsetHeight-150);
+  const maxH=landscape?Math.max(180,st.height-188)
+    :Math.max(200,appH-$('bar').offsetHeight-196); // 得点板＋指の帯を最低196px確保
   const s=Math.min(st.width/W,maxH/H,640/W);
   dpr=Math.min(2,window.devicePixelRatio||1);
   cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';
   cv.width=Math.round(W*s*dpr);cv.height=Math.round(H*s*dpr);scale=s;
   fingerOffset=113.4/Math.max(s,0.15);
-  lineLen=clamp(45/Math.max(s,0.15),60,190);
+  lineLen=clamp(67.5/Math.max(s,0.15),90,320);
   const appR=$('app').getBoundingClientRect(),cvR=cv.getBoundingClientRect();
   boardLeftPx=cvR.left-appR.left;boardTopPx=cvR.top-appR.top;
   const rc=$('rodCv');
@@ -936,12 +941,16 @@ $('nextBtn').onclick=()=>{
 $('leaveBtn').onclick=()=>leaveOnline('部屋を出ました');
 /* ---------- HUD ---------- */
 function buildHud(){
+  /* 得点板はバケツと同じ四隅配置。表示index i のバケツ隅は席選択から決まる
+     （オフライン/オンライン表示回転とも i=0 が自分の席） */
   const hud=$('hud');hud.innerHTML='';
-  [1,2,3,0].forEach((i,idx)=>{
-    if(idx===2){const m=document.createElement('div');m.id='mid';m.innerHTML='<div id="time">--</div><div id="setinfo"></div>';hud.appendChild(m);}
-    const d=document.createElement('div');d.className='score'+(i===0?' me':'');d.id='score'+i;
+  const start=RING.indexOf(seatChoice);
+  [0,1,2,3].forEach(i=>{
+    const corner=RING[(start+i)%4];
+    const d=document.createElement('div');d.className='score c'+corner+(i===0?' me':'');d.id='score'+i;
     d.innerHTML=`<div class="nm" style="color:${PCOLORS[i]}">${escapeHtml(displayNamesArr()[i])}</div><div class="pt">0</div><div class="bk"></div>`;hud.appendChild(d);
   });
+  const m=document.createElement('div');m.id='mid';m.innerHTML='<div id="time">--</div><div id="setinfo"></div>';hud.appendChild(m);
 }
 const EMOJI={black:'⚫',white:'⚪',blue:'🔵',yellow:'🟡',red:'🔴',nushi:'👑'};
 function updateHud(){
@@ -952,9 +961,10 @@ function updateHud(){
     const c={};bucketFish(p.i).forEach(f=>c[f.kind]=(c[f.kind]||0)+1);
     el.querySelector('.bk').textContent=Object.entries(c).map(([k,n])=>EMOJI[k]+(n>1?n:'')).join(' ')||'—';
   });
-  const t=$('time');if(t)t.textContent=Math.max(0,Math.ceil(timeLeft));
+  const t=$('time');if(t){const sec=Math.max(0,Math.ceil(timeLeft));t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
   const si=$('setinfo');if(si)si.textContent=setTotal>1?`セット ${setNo}/${setTotal}`:(online?'オンライン 60秒':'60秒勝負');
   if(restore)restore();
+  $('hud').style.visibility=phase==='play'?'visible':'hidden'; // 得点板はプレイ中だけ（場所は確保）
   $('bar').style.visibility='visible'; // 音ボタンはタイトル・結果でも押せる
   $('leverBtn').style.visibility=phase==='play'?'visible':'hidden';
   updateTopHint();
@@ -968,8 +978,8 @@ function updateHud(){
   }
 }
 function updateTopHint(){
-  const st=$('stage').getBoundingClientRect(),gap=st.height-H*scale;
-  $('topHint').style.opacity=(phase==='play'&&gap>90)?1:0;
+  /* 得点板が上側を埋めたので常時ヒントは出さない（タイトル説明で案内） */
+  $('topHint').style.opacity=0;
 }
 let toastTimer=null;
 function toast(msg,ms=1500){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,ms);}
@@ -980,7 +990,7 @@ function toLogical(e){
   /* 指は盤面より上（HUD付近）にも置ける。最上バケツの最上の魚へ竿が届くため
      yは負の論理座標を許す（磁石自体は盤面内にクランプされる）。 */
   return {x:clamp((e.clientX-r.left)/r.width*W,-60,W+60),
-          y:clamp((e.clientY-r.top)/r.height*H,-fingerOffset-lineLen-500,H)};
+          y:clamp((e.clientY-r.top)/r.height*H,18-lineLen-fingerOffset,H)}; // 磁石が盤上端に届く位置まで
 }
 const stageEl=$('app');
 /* 画面ロック: ドラッグでページがスクロール／引っぱり更新／ピンチ拡大に奪われない */
@@ -1009,16 +1019,41 @@ function ownBucketFishAt(pt){ // ptは表示座標。戻り値は正規座標の
   if(restore)restore();
   return bestIdx>=0?fishes[bestIdx]:null;
 }
+function carriedFishTapHit(pt){ // ptは表示座標。運搬中の魚が自バケツの上にあり、魚をタップしたか
+  const me=players[mySeat];if(!me||!me.carry||phase!=='play')return false;
+  const f=me.carry,fd=canonicalToDisplay(f.x,f.y);
+  const bucketDisp=online?SEATS[seatChoice]:me.bucket;
+  const magDisp=(online&&predict)?predict.magnet:canonicalToDisplay(me.magnet.x,me.magnet.y);
+  const overBucket=dist(fd,bucketDisp)<BUCKET_R+30||dist(magDisp,bucketDisp)<BUCKET_R+18;
+  return overBucket&&dist(pt,fd)<Math.max(88,fishLen(f)*0.68,34/Math.max(scale,0.15));
+}
+function tapDeposit(){
+  const me=players[mySeat];if(!me||!me.carry)return;
+  if(performance.now()/1000-lastLocalDepositAt<0.5)return; // 連打・ゲスト二重送信防止
+  if(soundOn)audioInit();
+  if(online&&NET&&!NET.isHost){pendingTapDeposit=true;sendLocalInput(false);return;}
+  const f=me.carry;me.carry=null;deposit(me,f,me.i);
+  if(me.carry2){me.carry=me.carry2;me.carry2=null;}
+}
 stageEl.addEventListener('pointerdown',e=>{
-  if(phase!=='play'||activePointerId!==null)return;
+  if(phase!=='play')return;
   if(e.target.closest&&e.target.closest('button,.overlay'))return; // ボタンは別指で押せる
+  /* バケツの上の魚をタップで入れる。運搬の指を離してからでも、別指でもよい */
+  {const pt0=toLogical(e);
+   if(carriedFishTapHit(pt0)){tapDeposit();return;}
+   const me0=players[mySeat];
+   if(me0&&me0.carry){ // 運搬中に自バケツ近傍を叩き外しても竿を跳ばさない（魚を落とさない）
+     const bd=online?SEATS[seatChoice]:me0.bucket;
+     if(dist(pt0,bd)<BUCKET_R+44)return;
+   }}
+  if(activePointerId!==null)return;
   if(soundOn)audioInit();
   const pt=toLogical(e),me=players[mySeat];
   activePointerId=e.pointerId;
   try{stageEl.setPointerCapture(e.pointerId);}catch(err){}
   pointer.x=pointer.px=pt.x;pointer.y=pointer.py=pt.y;pointer.vx=pointer.vy=0;pointer.t=e.timeStamp||performance.now();
   pointer.down=true;pointer.active=true;pointer.downAt=elapsed;pointer.pull=0;pointer.pullStartY=null;
-  const bf=!me.carry&&!me.carry2?ownBucketFishAt(pt):null;
+  const bf=!me.carry&&!me.carry2&&performance.now()/1000-lastLocalDepositAt>0.5?ownBucketFishAt(pt):null;
   if(bf){
     inputMode='arrange';dragFish=bf;
     const cpt=displayToCanonical(pt.x,pt.y);dragOff.x=bf.x-cpt.x;dragOff.y=bf.y-cpt.y;
@@ -1126,7 +1161,7 @@ $('leverBtn').onclick=()=>{
     if(leverDown&&phase==='play')pendingLeverDeposit=true;
     sendLocalInput(false);return;
   }
-  if(leverDown&&me&&phase==='play'&&me.carry&&dist(me.magnet,me.bucket)<BUCKET_R+18){
+  if(leverDown&&me&&phase==='play'&&me.carry&&elapsed-(me.lastDepositAt||-9)>0.5&&dist(me.magnet,me.bucket)<BUCKET_R+18){
     const f=me.carry;me.carry=null;deposit(me,f,me.i);
     if(me.carry2){me.carry=me.carry2;me.carry2=null;}
   }
@@ -1372,7 +1407,8 @@ function deposit(p,f,bucketIdx){
   f.slot=bucketFish(bucketIdx).length-1;
   sDeposit(f.kind,p.i);
   if(p.i===bucketIdx){
-    p.mustCatch=false;
+    p.mustCatch=false;p.lastDepositAt=elapsed; // 連打でcarry2まで入れない猶予の基準
+    if(isMeSeat(p.i))lastLocalDepositAt=performance.now()/1000;
     if(isMeSeat(p.i))toast(`${EMOJI[f.kind]} ${KINDS[f.kind].name} +${KINDS[f.kind].pts}点`,900);
   }
   pushEvent('deposit',p.i,bucketIdx,f.kind);
@@ -1426,9 +1462,9 @@ function stepCarry(p,dt){
       if(isMeSeat(p.i)){pointer.pull=0;pointer.pullStartY=null;}} // 範囲外に出たら引き直し
     let pullDeposit=false;
     if(p.human){
-      pullDeposit=overOwn&&p.inputMode==='fish'&&p.inputDown&&p.pull>34;
+      pullDeposit=overOwn&&p.inputMode==='fish'&&p.inputDown&&p.pull>34&&elapsed-(p.lastDepositAt||-9)>0.5;
       if(isMeSeat(p.i)&&overOwn&&inputMode==='fish'&&pointer.down&&pointer.pull<=34&&elapsed-(p.hintT||0)>2.4){
-        p.hintT=elapsed;toast('⬇ バケツの上で下へ引っぱって入れよう',1100);
+        p.hintT=elapsed;toast('🐟 バケツの上で魚をタップ！',1100);
       }
     }else{
       // CPUもバケツ中心より下へ下ろして入れる
@@ -1622,31 +1658,51 @@ function drawFish(f){
 }
 function drawRodAndMagnet(p,rctx){
   const c=rctx||ctx,m=p.magnet,a=p.anchor;
-  /* 竿: 固定長300論理px（旧CPU上限150の2倍）。根元は接続点から席隅方向へ、
-     指と同距離・同方向に平行移動。糸を降ろす(z=0)と浅く傾き、上げる(z=1)と立つ */
+  /* 竿: 原作と同じ茶色の丸棒。固定長450論理px（旧300の1.5倍）、太さは全長均一。
+     根元は接続点から席隅方向へ、指と同距離・同方向に平行移動。
+     糸を降ろす(z=0)と浅く傾き、上げる(z=1)と立つ。節・グリップは付けない */
   const sx=p.bucket.x<450?-1:1,sy=p.bucket.y<450?-1:1;
-  const theta=(26+22*p.z)*Math.PI/180,rodLen=300;
+  const theta=(26+22*p.z)*Math.PI/180,rodLen=450;
   const bx=a.x+sx*Math.cos(theta)*rodLen,by=a.y+sy*Math.sin(theta)*rodLen;
-  const bend=p.carry?14:5;
-  c.strokeStyle=p.i===0?'rgba(95,39,24,.92)':'rgba(95,39,24,.72)';c.lineCap='round';
-  c.lineWidth=p.i===0?10:8;c.beginPath();c.moveTo(bx,by);
-  c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend,bx+(a.x-bx)*0.55,by+(a.y-by)*0.55);c.stroke();
-  c.lineWidth=p.i===0?5:4;c.beginPath();
-  c.moveTo(bx+(a.x-bx)*0.55,by+(a.y-by)*0.55);
-  c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend,a.x,a.y);c.stroke();
-  c.strokeStyle='rgba(255,200,160,.35)';c.lineWidth=2;
-  c.beginPath();c.moveTo(bx,by-2);c.quadraticCurveTo((bx+a.x)/2,(by+a.y)/2+bend-2,a.x,a.y-2);c.stroke();
-  // グリップ（根元側）
-  c.strokeStyle='rgba(60,30,16,.9)';c.lineWidth=p.i===0?11:9;c.beginPath();c.moveTo(bx,by);
-  c.lineTo(bx+(a.x-bx)*0.22,by+(a.y-by)*0.22);c.stroke();
+  const bend=p.carry?7:2.5; // 丸棒は硬い
+  const mine=p.i===0;
+  // 竿軸の法線（上側を向く方）。照り・陰影・木目はこの方向へずらして円筒感を出す
+  let nx=-(a.y-by),ny=(a.x-bx);const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+  if(ny>0){nx=-nx;ny=-ny;}
+  const rodPt=(t,off)=>({x:bx+(a.x-bx)*t+nx*(off||0),
+    y:by+(a.y-by)*t+Math.sin(t*Math.PI)*bend+ny*(off||0)});
+  const rodPath=(off,t0,t1)=>{c.beginPath();
+    for(let k=0;k<=16;k++){const q=rodPt(t0+(t1-t0)*k/16,off);
+      if(k===0)c.moveTo(q.x,q.y);else c.lineTo(q.x,q.y);}};
+  c.lineCap='butt';c.lineJoin='round';
+  // 輪郭の下敷き（竿同士が交差しても読み分けられるように）
+  c.strokeStyle='rgba(52,32,16,.28)';c.lineWidth=mine?11:9;rodPath(0,0,1);c.stroke();
+  // 丸棒本体（均一太さ・暖茶）
+  c.strokeStyle=mine?'rgba(150,97,58,.95)':'rgba(150,97,58,.60)';
+  c.lineWidth=mine?9:7.5;rodPath(0,0,1);c.stroke();
+  // 木目（節なし、区間を切った薄い縦線）
+  c.strokeStyle='rgba(90,55,28,.15)';c.lineWidth=1;
+  rodPath(0.8,0.15,0.45);c.stroke();rodPath(-1.2,0.60,0.90);c.stroke();
+  // 照りと陰影
+  c.strokeStyle='rgba(255,226,180,.50)';c.lineWidth=2;rodPath(2.6,0,1);c.stroke();
+  c.strokeStyle='rgba(70,40,20,.35)';c.lineWidth=1.6;rodPath(-3,0,1);c.stroke();
+  // 根元の切り口（木口の楕円）
+  c.save();c.translate(bx,by);c.rotate(Math.atan2(a.y-by,a.x-bx));
+  c.fillStyle=mine?'rgba(196,154,103,.98)':'rgba(196,154,103,.75)';
+  c.beginPath();c.ellipse(0,0,1.8,mine?4.5:3.8,0,0,Math.PI*2);c.fill();
+  c.strokeStyle='rgba(120,80,45,.6)';c.lineWidth=1;c.stroke();c.restore();
+  // 先端の糸巻きバンド（丸棒の先に糸を巻いて結んだ読み）
+  c.strokeStyle='rgba(93,61,34,.9)';c.lineWidth=2.2;c.lineCap='round';
+  [5,10,15].forEach(d=>{const t=1-d/rodLen,q1=rodPt(t,4.5),q2=rodPt(t,-4.5);
+    c.beginPath();c.moveTo(q1.x,q1.y);c.lineTo(q2.x,q2.y);c.stroke();});
   // 糸（接続点→磁石）
-  const sag=(p.carry?0.35:1)*Math.min(22,dist(a,m)*0.07);
+  const sag=(p.carry?0.35:1)*Math.min(30,dist(a,m)*0.07);
   c.strokeStyle=p.i===0?'rgba(70,55,40,.9)':'rgba(70,55,40,.62)';
-  c.lineWidth=p.i===0?2.2:1.5;
+  c.lineWidth=p.i===0?2.4:1.5;
   c.beginPath();c.moveTo(a.x,a.y);
   c.quadraticCurveTo((a.x+m.x)/2,(a.y+m.y)/2+sag,m.x,m.y-15);c.stroke();
   // 接続部の結び目
-  c.fillStyle='#6b4a2a';c.beginPath();c.arc(a.x,a.y,5,0,Math.PI*2);c.fill();
+  c.fillStyle='#5d3d22';c.beginPath();c.arc(a.x,a.y,4,0,Math.PI*2);c.fill();
   if(p.i===0&&inputMode==='fish'&&pointer.down){
     c.strokeStyle='#ffd94d';c.lineWidth=3;
     c.beginPath();c.arc(a.x,a.y,11,0,Math.PI*2);c.stroke();
@@ -1663,7 +1719,7 @@ function drawRodsOverlay(){
    if(rc.width!==w||rc.height!==h){rc.width=w;rc.height=h;}}
   // 盤面論理座標へ変換（盤外の竿・接続点も切れずに見える）
   r.setTransform(dpr*scale,0,0,dpr*scale,dpr*boardLeftPx,dpr*boardTopPx);
-  players.forEach(p=>drawRodAndMagnet(p,r));
+  [...players].sort((x,y)=>(x.i===0)-(y.i===0)).forEach(p=>drawRodAndMagnet(p,r)); // 自分の竿を最後に
 }
 function drawMagnetBall(p){
   const m=p.magnet;
@@ -1690,6 +1746,16 @@ function draw(){
   fishes.filter(f=>f.state==='pond').forEach(drawFish);
   fishes.filter(f=>f.state==='carry').forEach(drawFish);
   players.forEach(drawMagnetBall);
+  {const me0=players[0]; // 自分の魚がバケツの上に来たらタップ合図
+   if(phase==='play'&&me0&&me0.carry&&(dist(me0.carry,me0.bucket)<BUCKET_R+30||dist(me0.magnet,me0.bucket)<BUCKET_R+18)){
+     const f=me0.carry,r=fishLen(f)*0.62+6+Math.sin(elapsed*6)*4;
+     ctx.strokeStyle='rgba(255,217,77,.95)';ctx.lineWidth=5;ctx.setLineDash([12,8]);
+     ctx.beginPath();ctx.arc(f.x,f.y,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+     ctx.font='bold 34px sans-serif';ctx.textAlign='center';
+     ctx.lineWidth=6;ctx.strokeStyle='rgba(70,44,18,.85)';
+     ctx.strokeText('タップ！',f.x,f.y-r-12);
+     ctx.fillStyle='#ffd94d';ctx.fillText('タップ！',f.x,f.y-r-12);
+   }}
   drawRodsOverlay();
 }
 /* ---------- メインループ ---------- */
@@ -2169,13 +2235,13 @@ function collectLocalInput(downEdge){
   }
   return {x:anchorC.x,y:anchorC.y,mx:magnetC.x,my:magnetC.y,vx:velC.x,vy:velC.y,
     down:pointer.down&&inputMode==='fish',downEdge:!!downEdge,
-    lever:leverDown,leverDeposit:pendingLeverDeposit,guard:localGuard,
+    lever:leverDown,leverDeposit:pendingLeverDeposit,tapDeposit:pendingTapDeposit,guard:localGuard,
     pull:pointer.pull,lineLen,pref:seatChoice,arrange,seq:++inputSeq};
 }
 function sendLocalInput(downEdge){
   if(!NET||NET.isHost)return;
   NET.sendInput(collectLocalInput(downEdge));
-  pendingLeverDeposit=false;
+  pendingLeverDeposit=false;pendingTapDeposit=false;
 }
 function applyRemoteInput(seat,input){
   remoteInput[seat]=input;
@@ -2204,7 +2270,11 @@ function applyRemoteInput(seat,input){
       f.x=input.arrange.x;f.y=input.arrange.y;resolveBucket(seat,f);
     }
   }
-  if(input.leverDeposit&&input.lever&&p.carry&&dist(p.magnet,p.bucket)<BUCKET_R+18){
+  if(input.leverDeposit&&input.lever&&p.carry&&elapsed-(p.lastDepositAt||-9)>0.5&&dist(p.magnet,p.bucket)<BUCKET_R+18){
+    const f=p.carry;p.carry=null;deposit(p,f,p.i);
+    if(p.carry2){p.carry=p.carry2;p.carry2=null;}
+  }
+  if(input.tapDeposit&&p.carry&&elapsed-(p.lastDepositAt||-9)>0.5&&(dist(p.magnet,p.bucket)<BUCKET_R+18||dist(p.carry,p.bucket)<BUCKET_R+30)){
     const f=p.carry;p.carry=null;deposit(p,f,p.i);
     if(p.carry2){p.carry=p.carry2;p.carry2=null;}
   }
@@ -2247,7 +2317,7 @@ function applySnapshotState(cur,alpha){
     p.carry=sp.carryIdx>=0?fishes[sp.carryIdx]:null;
     p.carry2=sp.carry2Idx>=0?fishes[sp.carry2Idx]:null;
     p.biteFish=sp.biteFishIdx>=0?fishes[sp.biteFishIdx]:null;
-    p.lineLen=isMeSeat(i)?lineLen:(p.lineLen||132);
+    p.lineLen=isMeSeat(i)?lineLen:(p.lineLen||198);
   });
   setNo=cur.setNo;setTotal=cur.setTotal||setTotal;
 }
@@ -2440,9 +2510,9 @@ window.__FP__={get players(){return players},get fishes(){return fishes},get pha
    get humanSeats(){return [...humanSeats]},get started(){return onlineStarted}},
  pointer,startGame,step,resolveBucket,metalDot,findBucketSpot,
  capsuleDist,bucketFish,deposit,tryAttach,blackBlocks,DBG,
- setSeat(s){seatChoice=s;applySeat();players=[0,1,2,3].map(newPlayer);resetFish();updateHud();}};
+ setSeat(s){seatChoice=s;applySeat();players=[0,1,2,3].map(newPlayer);resetFish();buildHud();updateHud();}};
 const qs=new URLSearchParams(location.search);
-if(qs.has('seat')){seatChoice=qs.get('seat')==='BR'?'BR':'BL';applySeat();players=[0,1,2,3].map(newPlayer);resetFish();updateHud();}
+if(qs.has('seat')){seatChoice=qs.get('seat')==='BR'?'BR':'BL';applySeat();players=[0,1,2,3].map(newPlayer);resetFish();buildHud();updateHud();}
 const invite=FishingOnline.parseInvite(location.search);
 if(invite)openOnline(invite);
 if(qs.has('demo')){startGame();for(let n=0;n<90;n++)step(1/30);}
