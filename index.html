@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>フィッシングポンド</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overscroll-behavior:none}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#7a4a21 0%,#96602c 55%,#7a4a21 100%);
+    color:#fff8ec; overflow:hidden; touch-action:none; user-select:none;-webkit-user-select:none;
+  }
+  #app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+  #hud{width:min(96vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+  .score{flex:1;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;
+    padding:4px 2px;text-align:center;line-height:1.15;min-width:0}
+  .score .nm{font-size:11px;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+  .score .pt{font-size:19px;font-weight:800;white-space:nowrap}
+  .score .pt small{font-size:11px;font-weight:700;opacity:.9}
+  .score .bk{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden}
+  .score.me{border-color:#ffd94d;background:rgba(90,55,8,.65)}
+  #mid{flex:1.15;display:flex;flex-direction:column;justify-content:center;background:rgba(46,26,10,.55);
+    border:2px solid rgba(255,232,190,.35);border-radius:12px;text-align:center;padding:2px}
+  #time{font-size:24px;font-weight:800;line-height:1}
+  #setinfo{font-size:11px;opacity:.9}
+  #stage{position:relative;width:min(96vw,640px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:none}
+  #bar{width:min(96vw,640px);display:flex;gap:8px;margin-top:6px;align-items:center}
+  button{font-family:inherit;font-weight:800;border:none;border-radius:999px;cursor:pointer}
+  #guardBtn{flex:1;padding:12px;font-size:17px;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
+  #guardBtn.on{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
+  #guardBtn:disabled{background:#8a7a63;color:#e8ddc9;box-shadow:0 4px 0 #5f5342}
+  #soundBtn{padding:12px 16px;font-size:16px;background:rgba(46,26,10,.6);color:#fff8ec;border:2px solid rgba(255,232,190,.4)}
+  #toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:rgba(30,18,6,.88);
+    padding:10px 18px;border-radius:999px;font-size:18px;font-weight:800;white-space:nowrap;
+    opacity:0;transition:opacity .18s;pointer-events:none;z-index:5;text-align:center}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));border-radius:18px;z-index:10;padding:18px 18px 84px;text-align:center;overflow:auto}
+  .overlay>*:first-child{margin-top:auto}
+  .overlay>*:last-child{margin-bottom:auto}
+  #bar{position:relative;z-index:11}
+  @media (orientation:landscape) and (max-height:500px){
+    #app{flex-direction:row;align-items:stretch}
+    #hud{width:150px;flex-direction:column;margin:0 6px 0 0}
+    #stage{width:auto;flex:1}
+    #bar{width:92px;flex-direction:column;margin:0 0 0 6px;justify-content:center}
+    #guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}
+    .score .pt{font-size:17px}
+    .overlay{padding:10px 110px 10px 164px}
+    .how{max-width:620px;column-count:2;column-gap:22px}
+  }
+  .overlay.hidden{display:none}
+  h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;color:#ffe9a8;text-shadow:0 3px 0 #b26a00,0 6px 14px rgba(0,0,0,.5)}
+  .sub{font-size:14px;line-height:1.5}
+  .big{padding:14px 30px;font-size:20px;background:#ff9f2e;color:#4a2700;box-shadow:0 5px 0 #c46f00}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 #c46f00}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .chip{padding:8px 12px;font-size:14px;white-space:nowrap;background:rgba(255,248,236,.16);color:#fff8ec;border:2px solid rgba(255,232,190,.45)}
+  .chip.sel{background:#ffd94d;color:#5a3a00;border-color:#ffd94d}
+  .how{background:rgba(255,248,236,.1);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;text-align:left;max-width:480px}
+  .how b{color:#ffe9a8}
+  .fishline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13px}
+  .fishline span{background:rgba(0,0,0,.25);padding:3px 10px;border-radius:999px}
+  .foot{font-size:11px;opacity:.85;line-height:1.7}
+  .foot a{color:#ffe9a8}
+  #resultList{font-size:19px;line-height:1.9;font-weight:700}
+  #playCount{font-size:13px;opacity:.9}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="toast"></div>
+
+    <div class="overlay" id="titleOv">
+      <h1>🎣 フィッシングポンド</h1>
+      <div class="sub">磁石の球をそーっと運んで魚を釣ろう。<br>あわてると黄色・赤は落ちちゃうよ。</div>
+      <div class="fishline">
+        <span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span>
+        <span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span>
+      </div>
+      <div class="row" id="modeRow">
+        <button class="chip sel" data-mode="quick">さくっと 60秒×1</button>
+        <button class="chip" data-mode="full">本番 3分×3セット</button>
+      </div>
+      <div class="row" id="cpuRow">
+        <button class="chip" data-cpu="0">CPU よわい</button>
+        <button class="chip sel" data-cpu="1">CPU ふつう</button>
+        <button class="chip" data-cpu="2">CPU つよい</button>
+      </div>
+      <button class="big" id="startBtn">タップして釣り開始！</button>
+      <div class="how">
+        <b>あそびかた</b><br>
+        ・指で磁石の球を引っぱる。魚の銀色の点にそっと近づけるとくっつく。<br>
+        ・ゆっくり運んで自分のバケツ（下）へ。激しく動かすと外れる！<br>
+        ・両隣のバケツから魚を<b>横取り</b>できる。自分のバケツは「みはる」で守れる<br>
+        &nbsp;&nbsp;（池に出たら、1匹釣るまで見張りに戻れない）。<br>
+        ・黒い魚が2匹入るとバケツの魚が<b>全滅</b>して池へ戻る！<br>
+        ・同色4匹 か 5種類そろうと即終了＋<b>ボーナス50点</b>。
+      </div>
+      <div id="playCount">👥 —</div>
+      <div class="foot">ryuichi umeda<br>
+        <a href="mailto:november11@muse.ai?subject=フィッシングポンドについて">お問い合わせ</a> ・
+        made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a></div>
+    </div>
+
+    <div class="overlay hidden" id="resultOv">
+      <h1 id="resultTitle">結果</h1>
+      <div id="resultList"></div>
+      <button class="big" id="nextBtn">つぎへ</button>
+    </div>
+  </div>
+  <div id="bar">
+    <button id="guardBtn" disabled>🛡 みはる</button>
+    <button id="soundBtn">🔊</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= フィッシングポンド =================
+   原作ルール（PDF）準拠。アプリ化の判断点:
+   - バケツは四隅→上下左右（スマホで両隣が分かりやすい）。あなたは下。
+   - 釣竿の磁石球は「指が竿先、球が糸でぶら下がって振れる」物理。
+   - 釣りにくさ = くっつく範囲の狭さ + 運ぶときの外れやすさ（金属の大きさ/深さ）。
+   - さくっと60秒×1 を追加（本番は原作どおり3分×3セット）。
+*/
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+const W=900,H=1180;                       // 論理座標
+let scale=1, dpr=1;
+function resize(){
+  const st=$('stage').getBoundingClientRect();
+  const s=Math.min(st.width/W,st.height/H);
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
+  cv.width=W*s*dpr; cv.height=H*s*dpr; scale=s;
+}
+addEventListener('resize',resize);
+
+/* ---------- 魚の定義（原作どおり） ---------- */
+// bond: 外れにくさ(許容ストレス) attach: くっつく距離 dot: 金属の点の大きさ
+const KINDS={
+  black:{name:'黒', color:'#2b2b33', edge:'#0e0e14', pts:10, stars:1, count:10, bond:1100, attach:52, dot:11, size:34, speed:14},
+  white:{name:'白', color:'#f6f2e7', edge:'#b9b09a', pts:5,  stars:2, count:6,  bond:900, attach:46, dot:9,  size:34, speed:12},
+  blue :{name:'青', color:'#2f7fe0', edge:'#17457e', pts:10, stars:3, count:6,  bond:600, attach:38, dot:7,  size:36, speed:16},
+  yellow:{name:'黄',color:'#f5c518', edge:'#a67c00', pts:15, stars:4, count:6,  bond:420, attach:32, dot:6,  size:42, speed:13},
+  red  :{name:'赤', color:'#e03a2f', edge:'#7e1710', pts:20, stars:5, count:6,  bond:340, attach:27, dot:5,  size:46, speed:11},
+  nushi:{name:'ぬし',color:'#fffdf4',edge:'#c9a227', pts:50, stars:7, count:1,  bond:210, attach:19, dot:4,  size:58, speed:8},
+};
+const KIND_KEYS=Object.keys(KINDS);
+
+/* ---------- プレイヤー ---------- */
+// 0:あなた(下) 1:CPU左 2:CPU上 3:CPU右  両隣 = ±1 (mod4)
+const BUCKETS=[{x:450,y:1052},{x:94,y:590},{x:450,y:112},{x:806,y:590}];
+const POND={x:450,y:590,r:332};
+const NAMES=['あなた','CPU あお','CPU みどり','CPU むらさき'];
+const PCOLORS=['#ffd94d','#4db2ff','#5fd68a','#c58cff'];
+let players=[], fishes=[];
+let mode='quick', cpuLv=1;
+let phase='title';           // title | play | setend | final
+let timeLeft=0, setNo=1, setTotal=1, setSeconds=60;
+let lastT=0, elapsed=0;
+const DBG={attach:0,drop:0,deposit:0,wipe:0,steal:0};
+const pointer={x:450,y:1052,down:false,active:false};
+
+function newPlayer(i){
+  return {i, bucket:BUCKETS[i], score:0, total:0,
+    magnet:{x:BUCKETS[i].x,y:BUCKETS[i].y,vx:0,vy:0},
+    target:{x:BUCKETS[i].x,y:BUCKETS[i].y},
+    carry:null, carry2:null, guarding:false, mustCatch:false,
+    stun:0, ai:{state:'idle',fish:null,t:0,guardT:0}, swing:0};
+}
+function resetFish(){
+  fishes=[];
+  for(const k of KIND_KEYS){
+    const d=KINDS[k];
+    for(let n=0;n<d.count;n++){
+      const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*(POND.r-56);
+      fishes.push({kind:k, x:POND.x+Math.cos(a)*r, y:POND.y+Math.sin(a)*r,
+        ang:Math.random()*Math.PI*2, wob:Math.random()*10,
+        // 青は個体ごとに釣りやすさが少し違う（原作）
+        bondMul:k==='blue'?0.75+Math.random()*0.6:1,
+        state:'pond', owner:-1, bond:1, slot:0});
+    }
+  }
+}
+function startSet(){
+  resetFish();
+  for(const p of players){
+    p.score=0; p.carry=null; p.carry2=null; p.guarding=false; p.mustCatch=false; p.stun=0;
+    p.magnet.x=p.bucket.x; p.magnet.y=p.bucket.y; p.magnet.vx=p.magnet.vy=0;
+    p.target.x=p.bucket.x; p.target.y=p.bucket.y;
+    p.ai={state:'idle',fish:null,t:Math.random()*0.8,guardT:0};
+  }
+  timeLeft=setSeconds; phase='play';
+  $('titleOv').classList.add('hidden'); $('resultOv').classList.add('hidden');
+  toast(setTotal>1?`セット${setNo} スタート！`:'スタート！');
+  bgmStart();
+  updateHud();
+}
+function startGame(){
+  players=[0,1,2,3].map(newPlayer);
+  if(mode==='quick'){setSeconds=60;setTotal=1;}else{setSeconds=180;setTotal=3;}
+  setNo=1; startSet();
+}
+
+/* ---------- スコア ---------- */
+function bucketFish(i){return fishes.filter(f=>f.state==='bucket'&&f.owner===i);}
+function fishScore(i){return bucketFish(i).reduce((s,f)=>s+KINDS[f.kind].pts,0);}
+function bonusCheck(i){
+  const bf=bucketFish(i); if(bf.length<4) return false;
+  const kinds=bf.map(f=>f.kind==='nushi'?'white':f.kind);
+  const cnt={}; kinds.forEach(k=>cnt[k]=(cnt[k]||0)+1);
+  if(Object.values(cnt).some(c=>c>=4)) return true;
+  if(new Set(kinds).size>=5) return true;
+  return false;
+}
+function endSet(reason,bonusPlayer){
+  if(phase!=='play')return;
+  phase='setend'; bgmStop();
+  let lines=[];
+  players.forEach(p=>{
+    let s=fishScore(p.i);
+    if(p.i===bonusPlayer)s+=50;
+    p.score=s; p.total+=s;
+    lines.push({i:p.i,s,total:p.total,bonus:p.i===bonusPlayer});
+  });
+  lines.sort((a,b)=>b.total-a.total);
+  const final=setNo>=setTotal;
+  $('resultTitle').textContent=final?'🏆 最終結果':`セット${setNo} 結果`;
+  $('resultList').innerHTML=(reason?`<div style="font-size:15px;margin-bottom:8px">${reason}</div>`:'')+
+    lines.map((l,idx)=>`${idx+1}位 <span style="color:${PCOLORS[l.i]}">${NAMES[l.i]}</span> `+
+      `${final?l.total+'点':l.s+'点（合計'+l.total+'）'}${l.bonus?' 🎉+50':''}`).join('<br>');
+  $('nextBtn').textContent=final?'もういちど':'つぎのセットへ';
+  $('resultOv').classList.remove('hidden');
+  if(bonusPlayer===0||lines[0].i===0)sFanfare(); else sEnd();
+  updateHud();
+}
+$('nextBtn').onclick=()=>{
+  if(setNo>=setTotal){phase='title';$('resultOv').classList.add('hidden');$('titleOv').classList.remove('hidden');updateHud();}
+  else{setNo++;startSet();}
+};
+
+/* ---------- HUD ---------- */
+function buildHud(){
+  const hud=$('hud'); hud.innerHTML='';
+  [1,2,3,0].forEach((i,idx)=>{
+    if(idx===2){const m=document.createElement('div');m.id='mid';
+      m.innerHTML='<div id="time">--</div><div id="setinfo"></div>';hud.appendChild(m);}
+    const d=document.createElement('div');d.className='score'+(i===0?' me':'');d.id='score'+i;
+    d.innerHTML=`<div class="nm" style="color:${PCOLORS[i]}">${NAMES[i].replace('CPU ','CPU')}</div><div class="pt">0</div><div class="bk"></div>`;
+    hud.appendChild(d);
+  });
+}
+const EMOJI={black:'⚫',white:'⚪',blue:'🔵',yellow:'🟡',red:'🔴',nushi:'👑'};
+function updateHud(){
+  players.forEach(p=>{
+    const el=$('score'+p.i); if(!el)return;
+    el.querySelector('.pt').innerHTML=fishScore(p.i)+(setTotal>1?` <small>合計${p.total+fishScore(p.i)}</small>`:'');
+    const bkCnt={};bucketFish(p.i).forEach(f=>bkCnt[f.kind]=(bkCnt[f.kind]||0)+1);
+    el.querySelector('.bk').textContent=Object.entries(bkCnt).map(([k,c])=>EMOJI[k]+(c>1?c:'')).join(' ')||'—';
+  });
+  const t=$('time'); if(t)t.textContent=Math.max(0,Math.ceil(timeLeft));
+  const si=$('setinfo'); if(si)si.textContent=setTotal>1?`セット ${setNo}/${setTotal}`:'60秒勝負';
+  const gb=$('guardBtn'), me=players[0];
+  if(me){
+    gb.disabled=phase!=='play'||(!me.guarding&&(me.mustCatch||me.carry||me.carry2));
+    gb.style.visibility=phase==='play'?'visible':'hidden';
+    gb.classList.toggle('on',me.guarding);
+    gb.textContent=me.guarding?'🛡 みはり中（タップで釣りへ）':
+      me.mustCatch?'🛡 1匹釣るまで見張れない':'🛡 みはる';
+  }
+}
+let toastTimer=null;
+function toast(msg,ms=1600){
+  const t=$('toast'); t.textContent=msg; t.style.opacity=1;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.opacity=0,ms);
+}
+
+/* ---------- 入力 ---------- */
+function toLogical(e){
+  const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
+}
+let activePointerId=null;
+const stageEl=$('stage');
+stageEl.addEventListener('pointerdown',e=>{
+  if(phase!=='play'||activePointerId!==null)return;
+  if(soundOn)audioInit();
+  const p=toLogical(e); pointer.x=p.x;pointer.y=p.y;pointer.down=true;pointer.active=true;
+  activePointerId=e.pointerId;
+  try{stageEl.setPointerCapture(e.pointerId);}catch(err){}
+});
+stageEl.addEventListener('pointermove',e=>{
+  if(!pointer.down||e.pointerId!==activePointerId)return;
+  const p=toLogical(e); pointer.x=p.x;pointer.y=p.y;
+});
+const endPointer=e=>{
+  if(e.pointerId!==activePointerId)return;
+  const p=toLogical(e); pointer.x=p.x;pointer.y=p.y;
+  const me=players[0];
+  if(me&&phase==='play'&&!me.guarding){me.target.x=p.x;me.target.y=p.y;}
+  pointer.down=false;pointer.active=false;activePointerId=null;
+};
+stageEl.addEventListener('pointerup',endPointer);
+stageEl.addEventListener('pointercancel',endPointer);
+
+$('guardBtn').onclick=()=>{
+  const me=players[0]; if(!me||phase!=='play')return;
+  if(me.guarding){me.guarding=false;me.mustCatch=true;}
+  else if(!me.mustCatch&&!me.carry&&!me.carry2){me.guarding=true;}
+  updateHud();
+};
+document.querySelectorAll('#modeRow .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#modeRow .chip').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); mode=b.dataset.mode;
+});
+document.querySelectorAll('#cpuRow .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#cpuRow .chip').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); cpuLv=+b.dataset.cpu;
+});
+$('startBtn').onclick=()=>{audioInit();startGame();};
+
+/* ---------- 物理：糸でぶら下がる磁石球 ---------- */
+function stepMagnet(p,dt){
+  const m=p.magnet;
+  if(p.stun>0){p.stun-=dt;}
+  const tx=p.guarding?p.bucket.x:p.target.x;
+  const ty=p.guarding?p.bucket.y:p.target.y;
+  // ばね + 減衰 = 振り子っぽい遅れと振れ
+  const k=26, damp=5.2;
+  let ax=(tx-m.x)*k-m.vx*damp, ay=(ty-m.y)*k-m.vy*damp;
+  if(p.stun>0){ax*=0.15;ay*=0.15;}
+  m.vx+=ax*dt; m.vy+=ay*dt;
+  m.x+=m.vx*dt; m.y+=m.vy*dt;
+  m.x=Math.max(24,Math.min(W-24,m.x)); m.y=Math.max(24,Math.min(H-24,m.y));
+  p.swing=Math.hypot(tx-m.x,ty-m.y);
+  p.accel=Math.hypot(ax,ay);
+  p.speed=Math.hypot(m.vx,m.vy);
+  // 池に出たら見張りに戻れない（原作）
+  if(!p.guarding && Math.hypot(m.x-POND.x,m.y-POND.y)<POND.r) p.mustCatch=true;
+}
+function neighbours(i){return [(i+1)%4,(i+3)%4];}
+function inBucket(x,y,i){return Math.hypot(x-BUCKETS[i].x,y-BUCKETS[i].y)<86;}
+
+function tryAttach(p,dt){
+  if(p.carry||p.guarding||p.stun>0)return;
+  let best=null,bd=1e9;
+  for(const f of fishes){
+    const d=KINDS[f.kind];
+    let ok=false;
+    if(f.state==='pond')ok=true;
+    else if(f.state==='bucket'&&neighbours(p.i).includes(f.owner)){
+      if(players[f.owner].guarding){
+        // 見張り中は横取りできない：磁石がはじかれる
+        if(Math.hypot(p.magnet.x-f.x,p.magnet.y-f.y)<70&&p.i===0)
+          toast('🛡 見張られてる！横取りできない',900);
+        continue;
+      }
+      ok=true;
+    }
+    if(!ok)continue;
+    const dist=Math.hypot(p.magnet.x-f.x,p.magnet.y-f.y);
+    if(dist<d.attach&&dist<bd){best=f;bd=dist;}
+  }
+  if(!best){p.attachTarget=null;p.attachT=0;return;}
+  const d=KINDS[best.kind];
+  // 勢いよく当てると弱い魚はくっつかない（そっと近づける）
+  const speedLimit=90+d.bond*0.28;
+  if(p.speed>speedLimit){
+    if(p.i===0&&p.attachTarget!==best)toast('💨 勢いが強すぎて付かない…そっと',800);
+    p.attachTarget=best;p.attachT=0;
+    return;
+  }
+  // そっと当て続けて初めてくっつく（通りすがりに黒魚が付くのを防ぐ）
+  if(p.attachTarget===best)p.attachT+=dt; else {p.attachTarget=best;p.attachT=0;}
+  if(p.attachT<0.08+d.stars*0.025)return;
+  p.attachTarget=null;p.attachT=0;
+  const wasBucket=best.state==='bucket', from=best.owner;
+  best.state='carry'; best.owner=p.i; best.bond=1; DBG.attach++; if(wasBucket)DBG.steal++;
+  p.carry=best;
+  sAttach(best.kind);
+  if(wasBucket){
+    if(p.i===0)toast(`😏 ${NAMES[from]}から横取り！`);
+    else if(from===0)toast(`😱 ${NAMES[p.i]}に横取りされた！`);
+    updateHud();
+  }
+  // 黒い魚は食いつきが良く、他の魚と一緒に連れることがある（原作）
+  if(best.kind!=='black'&&Math.random()<0.10){
+    const near=fishes.find(f=>f.kind==='black'&&f.state==='pond'&&
+      Math.hypot(f.x-best.x,f.y-best.y)<48);
+    if(near){near.state='carry';near.owner=p.i;near.bond=1;p.carry2=near;
+      if(p.i===0)toast('⚫ 黒い魚も連れてきた！',1400);}
+  }
+}
+function dropFish(p,f,reason){
+  const m=p.magnet;
+  // バケツの上で外れたら、そのバケツの魚になる（原作5）
+  for(let i=0;i<4;i++){
+    if(inBucket(m.x,m.y,i)){deposit(p,f,i);return;}
+  }
+  f.state='pond'; f.owner=-1; DBG.drop++;
+  const dx=m.x-POND.x,dy=m.y-POND.y,dist=Math.hypot(dx,dy);
+  if(dist>POND.r-40){f.x=POND.x+dx/dist*(POND.r-60);f.y=POND.y+dy/dist*(POND.r-60);}
+  else{f.x=m.x;f.y=m.y;}
+  if(p.i===0&&reason==='detach')toast('💦 外れて落ちた！',900);
+  sSplash();
+}
+function deposit(p,f,bucketIdx){
+  DBG.deposit++;
+  f.state='bucket'; f.owner=bucketIdx;
+  const bf=bucketFish(bucketIdx);
+  f.slot=bf.length-1;
+  layoutBucket(bucketIdx);
+  sDeposit(f.kind);
+  if(p.i===bucketIdx){
+    p.mustCatch=false;               // 1匹釣ったので見張りに戻れる
+    if(p.i===0)toast(`${EMOJI[f.kind]} ${KINDS[f.kind].name} +${KINDS[f.kind].pts}点`,900);
+  }
+  // 黒2匹で全滅（原作6）
+  if(bf.filter(x=>x.kind==='black').length>=2){ DBG.wipe++;
+    bf.forEach(x=>{x.state='pond';x.owner=-1;
+      const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(POND.r-70);
+      x.x=POND.x+Math.cos(a)*r;x.y=POND.y+Math.sin(a)*r;});
+    toast(bucketIdx===0?'💥 黒2匹！バケツ全滅！':`💥 ${NAMES[bucketIdx]}のバケツ全滅！`,2000);
+    sWipe();
+  }
+  updateHud();
+  if(bonusCheck(bucketIdx)){
+    endSet(`${NAMES[bucketIdx]}が条件達成！ボーナス50点`,bucketIdx);
+  }
+}
+function layoutBucket(i){
+  const bf=bucketFish(i), b=BUCKETS[i];
+  bf.forEach((f,idx)=>{
+    const a=idx*2.39996, r=idx===0?0:20+idx*4.5;
+    f.x=b.x+Math.cos(a)*Math.min(r,38); f.y=b.y+Math.sin(a)*Math.min(r,38)*0.72;
+    f.ang=a+1.2;
+  });
+}
+function stepCarry(p,dt){
+  for(const key of ['carry','carry2']){
+    if(phase!=='play')return;
+    const f=p[key]; if(!f)continue;
+    const d=KINDS[f.kind];
+    // ストレス = 速さ + 加速度 + 糸の振れ。弱い魚ほど小さい値で外れる
+    const stress=p.speed*1.05+p.swing*1.2+Math.min(p.accel,1200)*0.05;
+    const limit=d.bond*f.bondMul;
+    if(stress>limit)f.bond-=dt*(stress-limit)/limit*1.6;
+    else f.bond=Math.min(1,f.bond+dt*0.35);
+    // ぶら下がって揺れる
+    const sway=Math.sin(elapsed*6+p.i*2)*Math.min(14,p.speed*0.03);
+    f.x=p.magnet.x+sway; f.y=p.magnet.y+30;
+    f.ang=Math.atan2(p.magnet.vy,p.magnet.vx)+Math.PI/2+Math.sin(elapsed*5)*0.2;
+    if(f.bond<=0){
+      p[key]=null; dropFish(p,f,'detach');
+      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
+      continue;
+    }
+    // 自分のバケツの上まで運んだら入る
+    if(inBucket(p.magnet.x,p.magnet.y,p.i)&&p.speed<520){
+      p[key]=null; deposit(p,f,p.i);
+      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
+    }
+  }
+}
+function stepTangle(dt){
+  for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
+    const pa=players[a],pb=players[b];
+    if(pa.stun>0||pb.stun>0)continue;
+    if(Math.hypot(pa.magnet.x-pb.magnet.x,pa.magnet.y-pb.magnet.y)<30){
+      pa.stun=pb.stun=0.9;
+      if(a===0||b===0)toast('🌀 糸がからまった！',1000);
+      sTangle();
+    }
+  }
+}
+
+/* ---------- CPU ---------- */
+const CPU_SKILL=[{speed:0.62,steal:0.10,guard:0.25,err:46},
+                 {speed:0.85,steal:0.22,guard:0.4,err:26},
+                 {speed:1.08,steal:0.36,guard:0.55,err:13}];
+function cpuThink(p,dt){
+  const sk=CPU_SKILL[cpuLv], ai=p.ai;
+  ai.t-=dt;
+  if(p.guarding){
+    ai.guardT-=dt;
+    if(ai.guardT<=0){p.guarding=false;p.mustCatch=true;ai.state='idle';}
+    return;
+  }
+  if(p.carry){ // 運ぶ：弱い魚ほどゆっくり
+    const d=KINDS[p.carry.kind];
+    const lim=d.bond*0.62*sk.speed;
+    moveToward(p,p.bucket.x,p.bucket.y,lim,dt);
+    return;
+  }
+  // 狙えるのは池の魚か、見張っていない両隣バケツの魚だけ。
+  // 自分・対面のバケツに入った魚を狙い続けるとCPUが止まってしまう。
+  const targetOk=ai.fish&&(ai.fish.state==='pond'||
+    (ai.fish.state==='bucket'&&neighbours(p.i).includes(ai.fish.owner)&&
+     !players[ai.fish.owner].guarding));
+  if(ai.state==='idle'||!targetOk){
+    ai.fish=null;
+    // 見張るかどうか：バケツが太ってたら守る
+    if(!p.mustCatch&&fishScore(p.i)>=25&&Math.random()<sk.guard*dt*2){
+      p.guarding=true; ai.guardT=2.5+Math.random()*3; return;
+    }
+    // 候補：池の魚 + 両隣バケツの魚（横取り）
+    let cands=[];
+    for(const f of fishes){
+      if(f.state==='pond')cands.push(f);
+      else if(f.state==='bucket'&&neighbours(p.i).includes(f.owner)&&
+              !players[f.owner].guarding&&Math.random()<sk.steal*4)cands.push(f);
+    }
+    // 黒2匹目の自滅を避ける（すでに黒が1匹いたら黒を避ける）
+    const myBlack=bucketFish(p.i).filter(f=>f.kind==='black').length;
+    cands=cands.filter(f=>!(f.kind==='black'&&myBlack>=1));
+    if(!cands.length)return;
+    cands.sort((a,b)=>{
+      const val=f=>KINDS[f.kind].pts/(KINDS[f.kind].stars+1.5)*(f.kind==='black'?0.3:1)*(f.state==='bucket'?1.7:1)*(0.7+Math.random()*0.7);
+      const va=val(a), vb=val(b);
+      return vb-va;
+    });
+    ai.fish=cands[0]; ai.state='go';
+    ai.ex=(Math.random()-0.5)*sk.err; ai.ey=(Math.random()-0.5)*sk.err;
+  }
+  const f=ai.fish, d=KINDS[f.kind];
+  const dist=Math.hypot(p.magnet.x-f.x,p.magnet.y-f.y);
+  // 近づいたら減速してそっと当てる
+  const lim=(dist>150?460:90+d.bond*0.22)*sk.speed;
+  moveToward(p,f.x+ai.ex*(dist>90?1:0.25),f.y+ai.ey*(dist>90?1:0.25),lim,dt);
+}
+function moveToward(p,tx,ty,maxSpeed,dt){
+  // 目標点を磁石の少し先に置き、速度が上限を超えないよう調整
+  const m=p.magnet, dx=tx-m.x, dy=ty-m.y, dist=Math.hypot(dx,dy)||1;
+  const lead=Math.min(dist, maxSpeed*0.22);
+  p.target.x=m.x+dx/dist*lead + (dist<40?dx*0.6:0);
+  p.target.y=m.y+dy/dist*lead + (dist<40?dy*0.6:0);
+}
+
+/* ---------- 魚の泳ぎ ---------- */
+function stepFish(dt){
+  for(const f of fishes){
+    if(f.state!=='pond')continue;
+    f.wob+=dt*3;
+    f.ang+=Math.sin(f.wob*0.7)*dt*0.8;
+    // 弱い魚は磁石が近づくと少し逃げる
+    const d=KINDS[f.kind];
+    for(const p of players){
+      const dx=f.x-p.magnet.x, dy=f.y-p.magnet.y, dist=Math.hypot(dx,dy);
+      if(dist<110&&d.stars>=4){
+        const flee=(110-dist)/110*(d.stars*7);
+        f.x+=dx/(dist||1)*flee*dt; f.y+=dy/(dist||1)*flee*dt;
+      }
+    }
+    f.x+=Math.cos(f.ang)*d.speed*dt;
+    f.y+=Math.sin(f.ang)*d.speed*dt;
+    const dx=f.x-POND.x,dy=f.y-POND.y,dist=Math.hypot(dx,dy);
+    if(dist>POND.r-44){
+      f.x=POND.x+dx/dist*(POND.r-44); f.y=POND.y+dy/dist*(POND.r-44);
+      f.ang=Math.atan2(-dy,-dx)+(Math.random()-0.5)*0.8;
+    }
+  }
+}
+
+/* ---------- 描画 ---------- */
+function drawFish(f){
+  const d=KINDS[f.kind], s=d.size*(f.state==='bucket'?0.62:1);
+  ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.ang);
+  const wag=Math.sin(elapsed*7+f.wob)*0.25;
+  // 尾
+  ctx.fillStyle=d.color; ctx.strokeStyle=d.edge; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(-s*0.75,0);
+  ctx.lineTo(-s*1.25,-s*0.42+wag*s*0.3);
+  ctx.lineTo(-s*1.25, s*0.42+wag*s*0.3);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // 体
+  ctx.beginPath(); ctx.ellipse(0,0,s*0.85,s*0.5,0,0,Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  // 背びれ
+  ctx.beginPath(); ctx.ellipse(-s*0.1,-s*0.42,s*0.34,s*0.18,-0.4,0,Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  // 目
+  ctx.fillStyle=f.kind==='black'?'#ffd94d':'#222';
+  ctx.beginPath(); ctx.arc(s*0.48,-s*0.16,Math.max(2.6,s*0.09),0,Math.PI*2); ctx.fill();
+  if(f.kind==='nushi'){ // ぬしは金色の冠模様
+    ctx.strokeStyle='#c9a227'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(s*0.1,0,s*0.55,-1.1,1.1); ctx.stroke();
+    ctx.fillStyle='#c9a227'; ctx.font=`${s*0.55}px sans-serif`;
+    ctx.textAlign='center'; ctx.fillText('👑',s*0.15,-s*0.55);
+  }
+  // 金属の点（大きさ＝釣りやすさ）
+  const dotR=Math.max(d.dot*(f.state==='bucket'?0.62:1),6);
+  const g=ctx.createRadialGradient(s*0.3,-3,1,s*0.3,0,dotR);
+  g.addColorStop(0,'#ffffff'); g.addColorStop(0.6,'#c8ccd4'); g.addColorStop(1,'#7d838f');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(s*0.3,0,dotR,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(60,60,70,.6)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.restore();
+  // 外れかけゲージ
+  if(f.state==='carry'&&f.bond<0.85){
+    ctx.fillStyle='rgba(0,0,0,.45)';
+    ctx.fillRect(f.x-26,f.y-s-16,52,7);
+    ctx.fillStyle=f.bond>0.45?'#ffd94d':'#ff5040';
+    ctx.fillRect(f.x-25,f.y-s-15,50*f.bond,5);
+  }
+}
+function drawBucket(p){
+  const b=p.bucket;
+  ctx.save(); ctx.translate(b.x,b.y);
+  ctx.fillStyle='rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(0,34,84,20,0,0,Math.PI*2); ctx.fill();
+  const g=ctx.createLinearGradient(0,-60,0,60);
+  g.addColorStop(0,'#9fd8e8'); g.addColorStop(1,'#3d7ea6');
+  ctx.fillStyle=g; ctx.strokeStyle=PCOLORS[p.i]; ctx.lineWidth=p.i===0?7:4;
+  ctx.beginPath();
+  ctx.moveTo(-78,-42); ctx.lineTo(78,-42); ctx.lineTo(62,52); ctx.lineTo(-62,52);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#bfe9f5';
+  ctx.beginPath(); ctx.ellipse(0,-42,78,17,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(20,40,60,.85)';
+  ctx.font='bold 21px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(NAMES[p.i],0,34);
+  if(p.guarding){
+    ctx.font='34px sans-serif'; ctx.fillText('🛡',0,-62);
+  }
+  ctx.restore();
+}
+function drawMagnet(p){
+  const m=p.magnet;
+  // 糸（竿先＝目標点から球へ）
+  const tx=p.i===0&&pointer.active?pointer.x:p.target.x;
+  const ty=p.i===0&&pointer.active?pointer.y:p.target.y;
+  ctx.strokeStyle=p.i===0?'rgba(255,240,200,.95)':'rgba(255,255,255,.55)';
+  ctx.lineWidth=p.i===0?3:2;
+  ctx.beginPath(); ctx.moveTo(tx,ty);
+  ctx.quadraticCurveTo((tx+m.x)/2,(ty+m.y)/2+18,m.x,m.y-14); ctx.stroke();
+  if(p.i===0&&pointer.active){
+    ctx.strokeStyle='#ffd94d'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(tx,ty,13,0,Math.PI*2); ctx.stroke();
+  }
+  // 磁石の球
+  const g=ctx.createRadialGradient(m.x-6,m.y-7,2,m.x,m.y,17);
+  g.addColorStop(0,'#fff'); g.addColorStop(0.45,PCOLORS[p.i]); g.addColorStop(1,'#333');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(m.x,m.y,16,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#c0392b';
+  ctx.beginPath(); ctx.arc(m.x,m.y+9,6,0,Math.PI); ctx.fill();
+  if(p.stun>0){ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('🌀',m.x,m.y-26);}
+}
+function draw(){
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+  // 木のデッキ
+  ctx.fillStyle='#a06a34'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(90,52,18,.5)'; ctx.lineWidth=3;
+  for(let y=0;y<=H;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,220,170,.18)'; ctx.lineWidth=1.5;
+  for(let y=45;y<=H;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // 池
+  const g=ctx.createRadialGradient(POND.x-90,POND.y-110,60,POND.x,POND.y,POND.r);
+  g.addColorStop(0,'#8fe3ef'); g.addColorStop(0.55,'#2fa8c9'); g.addColorStop(1,'#146b8f');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(POND.x,POND.y,POND.r,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#6e451c'; ctx.lineWidth=16; ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=3;
+  for(let i=0;i<3;i++){
+    const r=POND.r-50-i*72+Math.sin(elapsed*1.4+i*2)*5;
+    ctx.beginPath(); ctx.arc(POND.x,POND.y,r,elapsed*0.15+i*2.1,elapsed*0.15+i*2.1+1.5); ctx.stroke();
+  }
+  // 睡蓮
+  [[300,440],[620,700],[560,430]].forEach(([x,y],i)=>{
+    ctx.fillStyle='rgba(46,150,90,.85)';
+    ctx.beginPath(); ctx.ellipse(x,y,34,24,i,0.5,Math.PI*2-0.4); ctx.fill();
+  });
+  ctx.font='30px sans-serif'; ctx.textAlign='center'; ctx.fillText('🪷',300,432);
+  // バケツ→バケツの魚→池の魚→運搬中の魚→磁石
+  players.forEach(drawBucket);
+  fishes.filter(f=>f.state==='bucket').forEach(drawFish);
+  players.forEach(p=>{ctx.fillStyle='rgba(20,40,60,.9)';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(NAMES[p.i],p.bucket.x,p.bucket.y+34);});
+  fishes.filter(f=>f.state==='pond').forEach(drawFish);
+  fishes.filter(f=>f.state==='carry').forEach(drawFish);
+  players.forEach(drawMagnet);
+}
+
+/* ---------- メインループ ---------- */
+function loop(t){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.033,(t-lastT)/1000||0.016); lastT=t;
+  step(dt); draw();
+}
+function step(dt){
+  elapsed+=dt;
+  if(phase==='play'){
+    timeLeft-=dt;
+    if(timeLeft<=0){timeLeft=0;endSet('時間切れ！',-1);return;}
+    const me=players[0];
+    if(pointer.active&&!me.guarding){me.target.x=pointer.x;me.target.y=pointer.y;}
+    for(let i=1;i<4;i++)cpuThink(players[i],dt);
+    for(const p of players){
+      stepMagnet(p,dt);tryAttach(p,dt);stepCarry(p,dt);
+      if(phase!=='play')return;   // ボーナス終了後の得点変動を防ぐ
+    }
+    stepTangle(dt); stepFish(dt);
+    if(Math.floor(timeLeft*4)!==Math.floor((timeLeft+dt)*4))updateHud();
+  }else{
+    stepFish(dt);
+    players.forEach(p=>stepMagnet(p,dt));
+  }
+}
+
+/* ---------- 音（WebAudio生成） ---------- */
+let AC=null,master=null,soundOn=true,bgmTimer=null,bgmStep=0;
+function audioInit(){
+  try{
+    if(!AC){
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain(); master.gain.value=soundOn?0.5:0;
+      const comp=AC.createDynamicsCompressor();
+      comp.threshold.value=-18;comp.ratio.value=8;comp.attack.value=0.004;comp.release.value=0.18;
+      master.connect(comp);comp.connect(AC.destination);
+    }
+    // iOSの suspended / interrupted どちらからも復帰を試みる
+    if(AC.state!=='running'){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{});}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){bgmStop();if(AC&&AC.state==='running')AC.suspend();}
+  else if(soundOn&&phase==='play'){audioInit();bgmStart();}
+});
+addEventListener('pagehide',()=>bgmStop());
+function tone(freq,dur,type='sine',vol=0.18,when=0,slideTo=null){
+  if(!AC||!soundOn||AC.state!=='running')return;
+  const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
+}
+function noise(dur,vol=0.12,freq=900){
+  if(!AC||!soundOn||AC.state!=='running')return;
+  const n=AC.sampleRate*dur,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+  const g=AC.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(master);src.start();
+}
+const sAttach=k=>{tone(k==='nushi'?1320:880,0.12,'triangle',0.2,0,1560);noise(0.08,0.05,2400);};
+const sDeposit=k=>{tone(660,0.12,'triangle',0.2);tone(990,0.18,'triangle',0.2,0.09);noise(0.15,0.08,1200);};
+const sSplash=()=>noise(0.25,0.14,700);
+const sWipe=()=>{tone(300,0.5,'sawtooth',0.12,0,80);noise(0.5,0.16,500);};
+const sTangle=()=>tone(220,0.2,'square',0.07,0,180);
+const sFanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.32,'triangle',0.22,i*0.13));
+const sEnd=()=>[784,659,523].forEach((f,i)=>tone(f,0.3,'triangle',0.18,i*0.15));
+// のんびり釣り堀BGM（ペンタトニックの爪弾き＋低音）
+const MEL=[523,587,659,784,659,587,523,440,523,587,659,880,784,659,587,523];
+const BASS=[131,98,110,98];
+function bgmStart(){
+  if(!AC||bgmTimer)return;
+  bgmTimer=setInterval(()=>{
+    if(!soundOn||phase!=='play')return;
+    tone(MEL[bgmStep%16],0.34,'triangle',0.07);
+    if(bgmStep%4===0)tone(BASS[(bgmStep/4)%4],0.9,'sine',0.11);
+    if(bgmStep%8===6)noise(0.2,0.015,600);
+    bgmStep++;
+  },330);
+}
+function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+$('soundBtn').onclick=()=>{
+  soundOn=!soundOn; $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  if(AC&&master)master.gain.setTargetAtTime(soundOn?0.5:0,AC.currentTime,0.02);
+  if(soundOn){audioInit();if(phase==='play')bgmStart();}
+};
+
+/* ---------- 遊んだ人数（共有カウンタ） ---------- */
+(function(){
+  const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co';
+  const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+  const KEY=SB_KEY;
+  fetch(SB_URL+'/rest/v1/rpc/app_hit',{method:'POST',
+    headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_app:'fishing-pond'})})
+    .then(r=>r.json()).then(n=>{if(typeof n==='number')$('playCount').textContent='👥 '+n.toLocaleString()+' 人が遊んだよ';})
+    .catch(()=>{});
+})();
+
+/* ---------- 起動 ---------- */
+players=[0,1,2,3].map(newPlayer);
+resetFish();
+buildHud(); resize(); updateHud();
+requestAnimationFrame(loop);
+/* test hooks */
+window.__FP__={get players(){return players},get fishes(){return fishes},startGame,step,
+  get phase(){return phase}};
+if(new URLSearchParams(location.search).has('auto')){
+  startGame();
+  const autoSec=parseInt(new URLSearchParams(location.search).get('auto'))||60;
+  for(let n=0;n<autoSec*30&&phase==='play';n++){
+    const me=players[0];
+    const dest=me.carry?me.bucket:(fishes.filter(f=>f.state==='pond')
+      .sort((a,b)=>KINDS[b.kind].pts-KINDS[a.kind].pts)[0]||me.bucket);
+    const dx=dest.x-pointer.x,dy=dest.y-pointer.y,d=Math.hypot(dx,dy)||1;
+    const sp=(me.carry?7:11);
+    pointer.x+=dx/d*Math.min(d,sp); pointer.y+=dy/d*Math.min(d,sp);
+    pointer.active=true; step(1/30);
+  }
+  document.title='AUTO '+players.map(p=>NAMES[p.i]+':'+bucketFish(p.i).length+'匹/'+fishScore(p.i)+'点').join(' ')+' phase='+phase+' t='+timeLeft.toFixed(1)+' '+JSON.stringify(DBG);
+}
+</script>
+</body>
+</html>
