@@ -6,28 +6,31 @@
 <title>フィッシングポンド</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none}
-body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#6d421d,#96602c 55%,#6d421d);color:#fff8ec;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
-#hud{width:min(96vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+html,body{height:100%;overscroll-behavior:none;position:fixed;inset:0;width:100%;touch-action:none}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#6d421d,#96602c 55%,#6d421d);color:#fff8ec;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* ボードは画面下ギリギリ（下端はセーフエリアのみ）。操作バーは上部へ移した */
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:none;padding:calc(4px + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{width:min(98vw,640px);display:flex;align-items:stretch;gap:6px;margin-bottom:5px;flex:none}
 .score{flex:1;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;padding:4px 2px;text-align:center;line-height:1.15;min-width:0}
 .score .nm{font-size:11px;font-weight:700;white-space:nowrap}.score .pt{font-size:19px;font-weight:800;white-space:nowrap}.score .pt small{font-size:11px;opacity:.9}.score .bk{font-size:11px;white-space:nowrap;overflow:hidden}.score.me{border-color:#ffd94d;background:rgba(90,55,8,.65)}
 #mid{flex:1.05;display:flex;flex-direction:column;justify-content:center;background:rgba(46,26,10,.55);border:2px solid rgba(255,232,190,.35);border-radius:12px;text-align:center;padding:2px}
 #time{font-size:24px;font-weight:800;line-height:1}#setinfo{font-size:11px;opacity:.9}
-#stage{position:relative;width:min(96vw,640px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-canvas{display:block;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:none}
-#bar{width:min(96vw,640px);display:flex;gap:8px;margin-top:6px;align-items:center;position:relative;z-index:11}
-button{font-family:inherit;font-weight:800;border:none;border-radius:999px;cursor:pointer}
-#guardBtn{flex:1;padding:12px;font-size:17px;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
+#stage{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+canvas{display:block;border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.45);touch-action:none}
+#bar{width:min(98vw,640px);display:flex;gap:8px;margin-bottom:5px;align-items:center;position:relative;z-index:11;flex:none}
+button{font-family:inherit;font-weight:800;border:none;border-radius:999px;cursor:pointer;touch-action:none}
+#guardBtn{flex:1;padding:11px;font-size:17px;background:#2e7d5b;color:#fff;box-shadow:0 4px 0 #1c4d38}
 #guardBtn.on{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
 #guardBtn:disabled{background:#8a7a63;color:#e8ddc9;box-shadow:0 4px 0 #5f5342}
-#leverBtn{padding:12px 14px;font-size:15px;background:#315f7d;color:#fff;box-shadow:0 4px 0 #1d3d52}
+#leverBtn{padding:11px 16px;min-width:118px;font-size:15px;background:#315f7d;color:#fff;box-shadow:0 4px 0 #1d3d52}
 #leverBtn.up{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
-#soundBtn{padding:12px 16px;font-size:16px;background:rgba(46,26,10,.6);color:#fff8ec;border:2px solid rgba(255,232,190,.4)}
+#soundBtn{padding:11px 16px;font-size:16px;background:rgba(46,26,10,.6);color:#fff8ec;border:2px solid rgba(255,232,190,.4)}
+#topHint{position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:rgba(255,240,210,.75);pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
 #toast{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:rgba(30,18,6,.9);padding:10px 18px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none;z-index:5;text-align:center}
-.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));z-index:10;padding:18px 18px 84px;text-align:center;overflow:auto}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));z-index:10;padding:18px;text-align:center;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
 .overlay>*:first-child{margin-top:auto}.overlay>*:last-child{margin-bottom:auto}.overlay.hidden{display:none}
-@media (orientation:landscape) and (max-height:500px){#app{flex-direction:row;align-items:stretch}#hud{width:150px;flex-direction:column;margin:0 6px 0 0}#stage{width:auto;flex:1}#bar{width:92px;flex-direction:column;margin:0 0 0 6px;justify-content:center}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.score .pt{font-size:17px}.overlay{padding:10px 110px 10px 164px}.how{max-width:620px;column-count:2;column-gap:22px}}
+@media (orientation:portrait) and (min-width:500px){#bar{justify-content:center}#guardBtn{flex:none;width:150px}#leverBtn{min-width:96px;padding:11px 8px}}
+@media (orientation:landscape) and (max-height:500px){#app{flex-direction:row;align-items:stretch}#hud{width:150px;flex-direction:column;margin:0 6px 0 0}#stage{width:auto;flex:1}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{min-width:0;width:100%;padding:12px 2px;font-size:14px}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.score .pt{font-size:17px}.overlay{padding:10px 18px 10px 262px}.how{max-width:620px;column-count:2;column-gap:22px}}
 h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;color:#ffe9a8;text-shadow:0 3px 0 #b26a00,0 6px 14px rgba(0,0,0,.5)}
 .sub{font-size:14px;line-height:1.5}.big{padding:14px 30px;font-size:20px;background:#ff9f2e;color:#4a2700;box-shadow:0 5px 0 #c46f00}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c46f00}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.rowlabel{font-size:13px;font-weight:800;color:#ffe9a8}
@@ -36,23 +39,36 @@ h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;colo
 .how{background:rgba(255,248,236,.1);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;text-align:left;max-width:480px}.how b{color:#ffe9a8}
 .fishline{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px}.fishline span{background:rgba(0,0,0,.25);padding:3px 10px;border-radius:999px}
 .foot{font-size:11px;opacity:.85;line-height:1.7}.foot a{color:#ffe9a8}#resultList{font-size:19px;line-height:1.9;font-weight:700}#playCount{font-size:13px;opacity:.9}
+.big.sub2{background:#2e7d5b;color:#fff;box-shadow:0 5px 0 #1c4d38}.big:disabled{background:#8a7a63;color:#e8ddc9;box-shadow:0 5px 0 #5f5342}
+input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;border:2px solid rgba(255,232,190,.55);border-radius:999px;background:rgba(255,248,236,.94);color:#4a2700;padding:11px 14px;touch-action:auto;user-select:text;-webkit-user-select:text;min-width:0}
+#netName{width:190px}#roomCode{width:118px;letter-spacing:.35em;font-size:22px}
+#lobbyCode{font-size:52px;font-weight:800;letter-spacing:.18em;color:#ffe9a8;line-height:1.1}
+#inviteLink{width:min(88vw,430px);font-size:12px}
+#rosterList{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.seatcard{background:rgba(255,248,236,.13);border:2px solid rgba(255,232,190,.4);border-radius:14px;padding:8px 12px;font-size:15px;font-weight:800;min-width:104px;line-height:1.45}
+.seatcard.cpu{opacity:.72}.seatcard .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+#netStatus{font-size:15px;font-weight:700;min-height:1.5em;color:#ffe9a8}
+#rematchInfo{font-size:15px;font-weight:700;color:#ffe9a8;min-height:1.4em}
 </style>
 </head>
 <body>
 <div id="app">
 <div id="hud"></div>
+<div id="bar"><button id="guardBtn" disabled>🛡 みはる</button><button id="leverBtn" aria-pressed="false" title="磁石の上げ下げ切替">⬆ 上げる</button><button id="soundBtn">🔊</button></div>
 <div id="stage">
-<canvas id="cv"></canvas><div id="toast"></div>
+<canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を盤面より上へ</div><div id="toast"></div>
 <div class="overlay" id="titleOv">
 <h1>🎣 フィッシングポンド</h1>
-<div class="sub">指の下に糸と磁石が下がります。<br>そーっと運んで、バケツの上で下へ引っぱろう。</div>
+<div class="sub">指の下に糸と磁石が下がります。<br>上のバケツは、指を盤面の上へ。<br>そーっと運んで、バケツの上で下へ引っぱろう。</div>
 <div class="fishline"><span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span><span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span></div>
 <div class="row" id="seatRow"><span class="rowlabel">あなたの席</span><button class="chip sel" data-seat="BL">↙ 左下</button><button class="chip" data-seat="BR">右下 ↘</button></div>
 <div class="row" id="modeRow"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
 <div class="row" id="cpuRow"><button class="chip" data-cpu="0">CPU よわい</button><button class="chip sel" data-cpu="1">CPU ふつう</button><button class="chip" data-cpu="2">CPU つよい</button></div>
 <button class="big" id="startBtn">タップして釣り開始！</button>
+<button class="big sub2" id="onlineBtn">🌐 オンラインで対戦</button>
 <div class="how"><b>あそびかた</b><br>
-・触れた指から約1.5cm下に糸と磁石が出ます。指を上下するとレバーのように上げ下げでき、速く動かして止めると糸が揺れます。レバーを上げると黒の上を通り過ぎでき、降ろすと釣れます。<br>
+・指から約1.5cm下に磁石が出ます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>「⬆ 上げる」</b>で黒の上を通り、<b>「⬇ 下げる」</b>で釣れます。<br>
+・池の魚は固定です（泳ぎません）。<b>青・黄・赤・ぬしは、しっぽ側から頭の向きへゆっくり動かすと食いつきます</b>。運ぶときもゆっくりなら外れにくいよ。<br>
 ・魚の金属の点にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>下へ引っぱる</b>と入ります。<br>
 ・両隣のバケツから<b>横取り</b>できます。黒い魚がじゃまをしている所は、回り込んで狙おう。<br>
 ・自分のバケツの魚は<b>スワイプ</b>で並べ替えできます。黒を入口側に置くと守りになります。<br>
@@ -60,10 +76,580 @@ h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;colo
 <div id="playCount">👥 —</div>
 <div class="foot">ryuichi umeda<br><a href="mailto:november11@muse.ai?subject=フィッシングポンドについて">お問い合わせ</a> ・ made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a></div>
 </div>
-<div class="overlay hidden" id="resultOv"><h1 id="resultTitle">結果</h1><div id="resultList"></div><button class="big" id="nextBtn">つぎへ</button></div>
+<div class="overlay hidden" id="onlineOv">
+<h1>🌐 オンライン</h1>
+<div class="sub" id="inviteInfo"></div>
+<div class="row"><input class="txt" id="netName" maxlength="8" placeholder="なまえ（8文字まで）" autocomplete="off"></div>
+<div id="lobbyEntry">
+<div class="row"><button class="big" id="createRoomBtn">部屋を作る</button></div>
+<div class="row" style="margin-top:10px"><input class="txt" id="roomCode" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="123"><button class="big sub2" id="joinRoomBtn">番号で入る</button></div>
 </div>
-<div id="bar"><button id="guardBtn" disabled>🛡 みはる</button><button id="leverBtn">⬇ 降ろしてる</button><button id="soundBtn">🔊</button></div>
+<div id="lobbyRoom" style="display:none">
+<div class="rowlabel">部屋の番号</div><div id="lobbyCode">---</div>
+<div class="row"><input class="txt" id="inviteLink" readonly><button class="chip" id="copyInviteBtn">招待リンクをコピー</button></div>
+<div id="rosterList" style="margin-top:10px"></div>
+<div class="row" id="lobbyModeRow" style="margin-top:10px"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
+<div class="row" id="lobbyCpuRow"><button class="chip" data-cpu="0">空席CPU よわい</button><button class="chip sel" data-cpu="1">空席CPU ふつう</button><button class="chip" data-cpu="2">空席CPU つよい</button></div>
+<div class="row" style="margin-top:10px"><button class="big" id="lobbyStartBtn" disabled>はじめる</button></div>
 </div>
+<div id="netStatus"></div>
+<div class="row"><button class="chip" id="onlineBackBtn">もどる</button><button class="chip" id="leaveRoomBtn" style="display:none">部屋を出る</button></div>
+<div class="sub">2人から対戦できます。空いた席はCPUが入ります。</div>
+</div>
+<div class="overlay hidden" id="resultOv"><h1 id="resultTitle">結果</h1><div id="resultList"></div><div id="rematchInfo"></div><button class="big" id="nextBtn">つぎへ</button><button class="chip" id="leaveBtn" style="display:none">部屋を出る</button></div>
+</div>
+</div>
+<script>
+/* ============================================================
+   フィッシングポンド オンライン対戦モジュール（統合用・未統合）
+   方式: FIELD7 / WASITSUOPEN と同じ Supabase Realtime
+         broadcast + presence（テーブル不要・schema.sql不要）
+   - 3桁部屋 / 招待リンク ?room=123&host=名前 / 15分無操作失効
+   - 2〜4人（空席はホストがCPUで埋める）/ ホスト権威シミュレーション
+   - ゲストは入力を20Hzで送り、ホストは状態スナップショットを15Hzで配信
+   ゲーム本体（index.html）には依存しない。統合手順は INTEGRATION.md。
+   ブラウザでは window.FishingOnline、Nodeテストでは module.exports。
+   ============================================================ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FishingOnline = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const ROOM_IDLE_MS = 15 * 60 * 1000;      // 統一仕様: 15分無操作で失効
+  const PEER_GONE_GRACE_MS = 4000;          // presence幽霊の猶予（FIELD7と同じ）
+  const HOST_WAIT_MS = 5000;                // 入室時にホスト不在を判定するまで
+  const INPUT_INTERVAL_MS = 50;             // 入力 20Hz
+  const SNAPSHOT_INTERVAL_MS = 66;          // スナップショット 約15Hz
+  const MAX_HUMANS = 4;
+  const BOARD = 900, CENTER = 450;
+  /* 正規座標の席: 0=TL 1=TR 2=BR 3=BL（index.html の RING と同じ時計回り） */
+  const SEAT_POS = [{x:145,y:145},{x:755,y:145},{x:755,y:755},{x:145,y:755}];
+  const KIND_KEYS = ['black','white','blue','yellow','red','nushi'];
+  const FISH_STATE = { pond:0, bucket:1, carry:2 };
+
+  /* ---------- 純粋ヘルパー（テスト対象） ---------- */
+  function cleanName(s) {
+    return String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 8);
+  }
+  function randomCode(rand) {
+    const r = typeof rand === 'function' ? rand() : Math.random();
+    return String(100 + Math.floor(r * 900));   // 100〜999（統一仕様）
+  }
+  function parseInvite(search) {
+    try {
+      const q = new URLSearchParams(search || '');
+      const room = q.get('room');
+      if (!room || !/^[1-9]\d{2}$/.test(room)) return null;
+      return { room, host: cleanName(q.get('host') || '') };
+    } catch (e) { return null; }
+  }
+  function buildInviteUrl(origin, pathname, code, hostName) {
+    return origin + pathname + '?room=' + code +
+      (hostName ? '&host=' + encodeURIComponent(hostName) : '');
+  }
+  function isExpired(lastActivityAt, now, idleMs) {
+    return now - lastActivityAt >= (idleMs || ROOM_IDLE_MS);
+  }
+  /* 盤面回転: q=時計回り90°単位。自分の席を左下(BL=3)/右下(BR=2)へ寄せる */
+  function viewQuarters(mySeat, seatChoice) {
+    const pref = seatChoice === 'BR' ? 2 : 3;
+    return (pref - mySeat + 4) % 4;
+  }
+  function rotatePoint(x, y, q) {
+    let px = x - CENTER, py = y - CENTER;
+    for (let i = 0; i < ((q % 4) + 4) % 4; i++) { const t = px; px = -py; py = t; }
+    return { x: px + CENTER, y: py + CENTER };
+  }
+  /* 入力は表示座標→正規座標へ逆回転して送る */
+  function inputToCanonical(x, y, q) { return rotatePoint(x, y, (4 - q) % 4); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function sanitizeInput(inp) {
+    if (!inp || typeof inp !== 'object') return null;
+    const num = (v, a, b) => (typeof v === 'number' && isFinite(v)) ? clamp(v, a, b) : null;
+    /* アンカー(指)は盤面外(上など)にも置ける。最上バケツへ届くため負座標を許す */
+    const x = num(inp.x, -320, BOARD + 320), y = num(inp.y, -320, BOARD + 320);
+    if (x === null || y === null) return null;
+    const mx = num(inp.mx, -80, BOARD + 80), my = num(inp.my, -80, BOARD + 80);
+    return {
+      x: Math.round(x), y: Math.round(y),
+      mx: mx === null ? null : Math.round(mx), my: my === null ? null : Math.round(my),
+      vx: clamp(Math.round(inp.vx || 0), -3000, 3000),
+      vy: clamp(Math.round(inp.vy || 0), -3000, 3000),
+      down: !!inp.down, downEdge: !!inp.downEdge, leverDeposit: !!inp.leverDeposit,
+      pref: inp.pref === 'BR' ? 'BR' : 'BL',   // 表示席(重力方向の算出用)
+      lever: inp.lever !== false,
+      guard: !!inp.guard, pull: clamp(Math.round(inp.pull || 0), 0, 300),
+      lineLen: clamp(Math.round(inp.lineLen || 132), 46, 190),
+      arrange: (inp.arrange && Number.isInteger(inp.arrange.fish) &&
+                inp.arrange.fish >= 0 && inp.arrange.fish < 35)
+        ? { fish: inp.arrange.fish,
+            x: Math.round(clamp(inp.arrange.x || 0, 0, BOARD)),
+            y: Math.round(clamp(inp.arrange.y || 0, 0, BOARD)) }
+        : null,
+      seq: Number.isInteger(inp.seq) ? inp.seq : 0,
+    };
+  }
+  /* 席割り当て: 入室順に空席へ。既存の席は維持（再接続で同じ席に戻る） */
+  function assignSeats(roster) {
+    const used = new Set(roster.filter(p => p.seat != null).map(p => p.seat));
+    return roster.map(p => {
+      if (p.seat != null) return p;
+      let seat = 0; while (used.has(seat)) seat++;
+      used.add(seat);
+      return Object.assign({}, p, { seat });
+    });
+  }
+  /* ホスト離脱時の昇格先: 残った中で最も早く入室した人 */
+  function nextHost(roster, leavingId) {
+    const rest = roster.filter(p => p.instanceId !== leavingId);
+    if (!rest.length) return null;
+    /* joinedAtが同msでも入室順(roster順)を優先する。instanceId順だと先着が負ける */
+    return rest.map((p, idx) => ({ p, idx }))
+      .sort((a, b) => ((a.p.joinedAt || 0) - (b.p.joinedAt || 0)) || (a.idx - b.idx))[0].p;
+  }
+  function rematchReady(flags, humanSeats) {
+    return humanSeats.length > 0 && humanSeats.every(s => flags[s]);
+  }
+
+  /* ---------- スナップショット符号化（ホスト→全員、約2〜3KB） ----------
+     fishes/players は index.html の実オブジェクトをそのまま渡せる。
+     魚の同一性は配列index（resetFish の生成順が全員で同じ前提。
+     青の bondMul など個体差は開始メッセージの fishDefs で一度だけ送る） */
+  function encodeSnapshot(s) {
+    return {
+      v: 1, seq: s.seq, phase: s.phase, setNo: s.setNo, setTotal: s.setTotal || 1,
+      t: Math.round(s.timeLeft * 10),
+      fish: s.fishes.map(f => [
+        KIND_KEYS.indexOf(f.kind), Math.round(f.x), Math.round(f.y),
+        Math.round(f.ang * 100), FISH_STATE[f.state] != null ? FISH_STATE[f.state] : 0,
+        f.owner, Math.round((f.bond == null ? 1 : f.bond) * 100)]),
+      pl: s.players.map(p => [
+        Math.round(p.anchor.x), Math.round(p.anchor.y),
+        Math.round(p.magnet.x), Math.round(p.magnet.y),
+        p.guarding ? 1 : 0, p.mustCatch ? 1 : 0,
+        p.carry ? s.fishes.indexOf(p.carry) : -1,
+        p.carry2 ? s.fishes.indexOf(p.carry2) : -1,
+        p.score || 0, p.total || 0, Math.round((p.stun || 0) * 10),
+        Math.round((p.z || 0) * 100), Math.round((p.bite || 0) * 100),
+        p.biteFish ? s.fishes.indexOf(p.biteFish) : -1]),
+      ev: s.events || [],           // [{id,type,seat,kind}] SE・演出用（直近分）
+      result: s.result || null,     // セット終了時の順位・理由
+    };
+  }
+  function decodeSnapshot(snap) {
+    if (!snap || snap.v !== 1 || !Array.isArray(snap.fish) || !Array.isArray(snap.pl)) return null;
+    const stateNames = ['pond', 'bucket', 'carry'];
+    return {
+      seq: snap.seq, phase: snap.phase, setNo: snap.setNo, setTotal: snap.setTotal || 1, timeLeft: snap.t / 10,
+      fishes: snap.fish.map(a => ({
+        kind: KIND_KEYS[a[0]] || 'white', x: a[1], y: a[2], ang: a[3] / 100,
+        state: stateNames[a[4]] || 'pond', owner: a[5], bond: a[6] / 100 })),
+      players: snap.pl.map(a => ({
+        anchor: { x: a[0], y: a[1] }, magnet: { x: a[2], y: a[3] },
+        guarding: !!a[4], mustCatch: !!a[5], carryIdx: a[6], carry2Idx: a[7],
+        score: a[8], total: a[9], stun: a[10] / 10,
+        z: (a[11] || 0) / 100, bite: (a[12] || 0) / 100,
+        biteFishIdx: a[13] != null ? a[13] : -1 })),
+      events: snap.ev || [], result: snap.result || null,
+    };
+  }
+  /* 正規状態→表示状態: 自分が players[0]、自分の席が左下/右下に来るよう
+     全座標を回転し、owner/席indexを付け替える。既存の描画・HUD・
+     「players[0]が自分」前提のコードをそのまま使えるようにするための変換。
+     入力: decodeSnapshot の戻り値、または同形の {fishes,players,...} */
+  function toDisplayState(state, mySeat, seatChoice) {
+    const q = viewQuarters(mySeat, seatChoice);
+    const remapSeat = s => (s - mySeat + 4) % 4;   // 自分=0、時計回りの次=1…
+    const fishes = state.fishes.map(f => {
+      const p = rotatePoint(f.x, f.y, q);
+      return Object.assign({}, f, { x: p.x, y: p.y,
+        ang: f.ang + q * Math.PI / 2,
+        owner: f.owner >= 0 ? remapSeat(f.owner) : -1 });
+    });
+    const players = [0, 1, 2, 3].map(i => {
+      const src = state.players[(mySeat + i) % 4];
+      const a = rotatePoint(src.anchor.x, src.anchor.y, q);
+      const m = rotatePoint(src.magnet.x, src.magnet.y, q);
+      return Object.assign({}, src, { i, anchor: a, magnet: m,
+        bucket: SEAT_POS[( (seatChoice === 'BR' ? 2 : 3) + i) % 4],
+        carry: src.carryIdx >= 0 ? fishes[src.carryIdx] : (src.carry || null),
+        carry2: src.carry2Idx >= 0 ? fishes[src.carry2Idx] : (src.carry2 || null) });
+    });
+    return Object.assign({}, state, { fishes, players, quarters: q });
+  }
+  function encodeFishDefs(fishes) {
+    return fishes.map(f => [KIND_KEYS.indexOf(f.kind), Math.round((f.bondMul || 1) * 100)]);
+  }
+
+  /* ---------- 接続クラス ----------
+     callbacks: onLobby(roster,settings,isHost), onStart(msg), onSnapshot(snap),
+       onInput(seat,input) [ホストのみ], onRematch(flags), onPeerGone(seat),
+       onPromoted(lastSnapshot), onClosed(reason), onStatus(text)        */
+  class Room {
+    constructor(cfg) {
+      this.url = cfg.url; this.key = cfg.key; this.cb = cfg.callbacks || {};
+      this.instanceId = 'i' + Math.random().toString(36).slice(2, 12);
+      this.ws = null; this.joined = false; this.intentional = false;
+      this.code = null; this.name = ''; this.isHost = false; this.mySeat = null;
+      this.roster = [];              // [{instanceId,name,seat,joinedAt}] 人間のみ
+      this.settings = { mode: 'quick', cpuLv: 1, humans: 4 };
+      this.peers = {};               // instanceId -> presence meta
+      this.started = false; this.rematch = [false, false, false, false];
+      this.seq = 0; this.lastSnapSeq = -1; this.lastSnapshot = null;
+      this.lastActivityAt = Date.now(); this.reconnects = 0;
+      this._timers = []; this._inputTimer = null; this._pendingInput = null;
+      this._lastInputAt = {};        // seat -> 時刻（レート制限）
+    }
+    _every(ms, fn) { const id = setInterval(fn, ms); this._timers.push(id); return id; }
+    _after(ms, fn) { const id = setTimeout(fn, ms); this._timers.push(id); return id; }
+    _status(t) { if (this.cb.onStatus) this.cb.onStatus(t); }
+    _touch() { this.lastActivityAt = Date.now(); }
+
+    createRoom(name, settings) {
+      this.code = randomCode(); this.isHost = true;
+      this.name = cleanName(name) || 'ホスト';
+      if (settings) this.settings = Object.assign({}, this.settings, settings);
+      this.joinedAt = Date.now();
+      this.roster = [{ instanceId: this.instanceId, name: this.name, seat: null, joinedAt: this.joinedAt }];
+      this.roster = assignSeats(this.roster); this.mySeat = this.roster[0].seat;
+      this._connect();
+      return this.code;
+    }
+    joinRoom(code, name) {
+      if (!/^[1-9]\d{2}$/.test(String(code))) { this._status('3桁のコードを入れてね'); return false; }
+      this.code = String(code); this.isHost = false;
+      this.name = cleanName(name) || 'ゲスト';
+      this.joinedAt = Date.now();
+      this._connect();
+      /* ホスト不在のままなら「見つかりません」で閉じる（番号だけ入室の誤入力対策） */
+      this._after(HOST_WAIT_MS, () => {
+        if (!this.intentional && !this.roster.length) {
+          this._status('部屋 ' + this.code + ' が見つかりません');
+          this.leave(true);
+          if (this.cb.onClosed) this.cb.onClosed('not-found');
+        }
+      });
+      return true;
+    }
+    inviteUrl(hostName) {
+      return buildInviteUrl(location.origin, location.pathname, this.code, hostName || this.name);
+    }
+    setSettings(settings) {           // ホストのみ。ロビー全員へ配信
+      if (!this.isHost || this.started) return;
+      this.settings = Object.assign({}, this.settings, settings);
+      this._touch(); this._sendLobby();
+    }
+    startGame(fishDefs) {             // ホストのみ。全員の再戦フラグを消して開始
+      if (!this.isHost) return;
+      this.started = true; this.rematch = [false, false, false, false];
+      this._touch();
+      this._send({ kind: 'start', roster: this.roster, settings: this.settings,
+                   fishDefs: fishDefs || null, hostId: this.instanceId });
+      if (this.cb.onStart) this.cb.onStart({ roster: this.roster, settings: this.settings, fishDefs });
+    }
+    sendInput(input) {                // ゲスト→ホスト。20Hzに間引いて最新だけ送る
+      /* 立ち上がり系フラグは間引きで消えないよう次の入力へ引き継ぐ */
+      if (this._pendingInput) {
+        input.downEdge = !!(input.downEdge || this._pendingInput.downEdge);
+        input.leverDeposit = !!(input.leverDeposit || this._pendingInput.leverDeposit);
+      }
+      this._pendingInput = input;
+      if (this._inputTimer) return;
+      const flush = () => {
+        this._inputTimer = null;
+        if (this._pendingInput) {
+          this._send({ kind: 'input', seat: this.mySeat, input: this._pendingInput });
+          this._pendingInput = null;
+          this._inputTimer = setTimeout(flush, INPUT_INTERVAL_MS);
+        }
+      };
+      flush();
+    }
+    sendSnapshot(state) {             // ホストのみ。呼び出し側で15Hzに間引く
+      if (!this.isHost) return;
+      state.seq = ++this.seq;
+      const snap = encodeSnapshot(state);
+      this.lastSnapshot = snap; this._touch();
+      this._send({ kind: 'snap', snap });
+    }
+    rotateSeatsForRematch() {   // ホストのみ。再戦で席を+1回転し両隣を入れ替える
+      if (!this.isHost) return false;
+      this.roster = this.roster.map(p => Object.assign({}, p, { seat: (p.seat + 1) % 4 }));
+      const me = this.roster.find(p => p.instanceId === this.instanceId);
+      if (me) this.mySeat = me.seat;
+      this.rematch = [false, false, false, false];
+      return true;
+    }
+    requestRematch() {
+      if (this.mySeat == null) return;
+      this.rematch[this.mySeat] = true; this._touch();
+      if (this.isHost) this._checkRematch();
+      else this._send({ kind: 'rematch', seat: this.mySeat });
+      if (this.cb.onRematch) this.cb.onRematch(this.rematch.slice());
+    }
+    leave(silent) {
+      if (!silent) this._send({ kind: 'leave', seat: this.mySeat });
+      this.intentional = true;
+      this._timers.forEach(id => { clearInterval(id); clearTimeout(id); });
+      if (this._inputTimer) clearTimeout(this._inputTimer);
+      if (this.ws) {
+        this.ws.onopen = this.ws.onmessage = this.ws.onclose = this.ws.onerror = null;
+        try { this.ws.close(); } catch (e) {}
+        this.ws = null;
+      }
+      this.joined = false;
+    }
+
+    /* ----- 内部: Phoenixプロトコル（FIELD7実装と同型） ----- */
+    _connect() {
+      const topic = 'realtime:fishing-pond-room-' + this.code;
+      this.topic = topic; this.ref = 0; this.joinRef = null;
+      const ws = new WebSocket('wss://' + this.url.replace('https://', '') +
+        '/realtime/v1/websocket?apikey=' + this.key + '&vsn=1.0.0');
+      this.ws = ws; this.joined = false;
+      const alive = () => this.ws === ws && !this.intentional;
+      ws.onopen = () => {
+        if (!alive()) return;
+        this.joinRef = String(++this.ref);
+        ws.send(JSON.stringify({ topic, event: 'phx_join',
+          payload: { config: { broadcast: { self: false, ack: false },
+            presence: { enabled: true, key: this.instanceId }, private: false } },
+          ref: this.joinRef, join_ref: this.joinRef }));
+      };
+      ws.onmessage = e => {
+        if (!alive()) return;
+        let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+        if (m.event === 'phx_reply' && m.ref === this.joinRef &&
+            m.payload && m.payload.status === 'ok' && !this.joined) {
+          this.joined = true; this.reconnects = 0;
+          this._track();
+          this._every(25000, () => {           // phoenix heartbeat
+            if (alive() && ws.readyState === 1)
+              try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat',
+                payload: {}, ref: String(++this.ref) })); } catch (err) {}
+          });
+          this._every(15000, () => {           // presence再track＋相手がいれば活動扱い
+            if (!alive()) return;
+            this._track();
+            if (Object.keys(this.peers).length) this._touch();
+          });
+          this._every(5000, () => {            // 15分無操作失効
+            if (alive() && isExpired(this.lastActivityAt, Date.now())) {
+              this._status('15分たったので部屋を閉じました');
+              this.leave(true);
+              if (this.cb.onClosed) this.cb.onClosed('expired');
+            }
+          });
+          if (!this.isHost) this._sendHello();
+          else this._emitLobby();
+        } else if (m.event === 'presence_state') {
+          this.peers = {};
+          Object.keys(m.payload || {}).forEach(k =>
+            ((m.payload[k] || {}).metas || []).forEach(meta => this._addPeer(k, meta)));
+          this._onPeersChanged();
+        } else if (m.event === 'presence_diff') {
+          const joins = (m.payload && m.payload.joins) || {};
+          const leaves = (m.payload && m.payload.leaves) || {};
+          Object.keys(joins).forEach(k =>
+            (joins[k].metas || []).forEach(meta => this._addPeer(k, meta)));
+          Object.keys(leaves).forEach(k =>
+            (leaves[k].metas || []).forEach(meta => {
+              delete this.peers[(meta && meta.instanceId) || k];
+            }));
+          this._onPeersChanged();
+        } else if (m.event === 'broadcast') {
+          const msg = m.payload && m.payload.payload;
+          if (msg) this._onMessage(msg);
+        }
+      };
+      ws.onclose = () => {
+        if (!alive()) return;
+        this.joined = false;
+        if (this.reconnects < 6) {
+          this.reconnects++;
+          this._status('つながり直しています…');
+          this._after(Math.min(8000, 1000 * this.reconnects), () => {
+            if (!this.intentional) this._connect();
+          });
+        } else {
+          this._status('接続が切れました');
+          if (this.cb.onClosed) this.cb.onClosed('disconnected');
+        }
+      };
+      ws.onerror = () => { try { ws.close(); } catch (e) {} };
+    }
+    _addPeer(key, meta) {
+      if (!meta || meta.instanceId === this.instanceId) return;
+      this.peers[meta.instanceId || key] = meta;
+    }
+    _track() {
+      if (!this.joined || !this.ws || this.ws.readyState !== 1) return;
+      try {
+        this.ws.send(JSON.stringify({ topic: this.topic, event: 'presence',
+          payload: { type: 'presence', event: 'track', payload: {
+            name: this.name, role: this.isHost ? 'host' : 'guest',
+            instanceId: this.instanceId, joinedAt: this.joinedAt, ts: Date.now() } },
+          ref: String(++this.ref), join_ref: this.joinRef }));
+      } catch (e) {}
+    }
+    _send(msg) {
+      if (!this.ws || this.ws.readyState !== 1) return false;
+      msg.from = this.instanceId;
+      try {
+        this.ws.send(JSON.stringify({ topic: this.topic, event: 'broadcast',
+          payload: { type: 'broadcast', event: 'msg', payload: msg },
+          ref: String(++this.ref), join_ref: this.joinRef }));
+        return true;
+      } catch (e) { return false; }
+    }
+    _sendHello() {
+      const hello = () => this._send({ kind: 'hello', name: this.name, joinedAt: this.joinedAt });
+      hello();
+      let tries = 0;
+      const id = this._every(2500, () => {
+        if (this.roster.length || ++tries > 6) { clearInterval(id); return; }
+        hello();
+      });
+    }
+    _emitLobby() {
+      if (this.cb.onLobby) this.cb.onLobby(this.roster.slice(), this.settings, this.isHost, this.mySeat);
+    }
+    _sendLobby() {
+      this._send({ kind: 'lobby', roster: this.roster, settings: this.settings,
+                   hostId: this.instanceId, started: this.started });
+      this._emitLobby();
+    }
+    _onPeersChanged() {
+      const peers = Object.values(this.peers);
+      /* 同じ部屋コードで先にホストがいる場合、後から作った方が退く（コード再利用可） */
+      if (this.isHost && !this.started) {
+        const earlierHost = peers.some(p => p.role === 'host' &&
+          ((p.joinedAt || 0) < this.joinedAt ||
+           ((p.joinedAt || 0) === this.joinedAt && String(p.instanceId) < this.instanceId)));
+        if (earlierHost) {
+          this._status('そのコードは使用中です。作り直してね');
+          this.leave(true);
+          if (this.cb.onClosed) this.cb.onClosed('code-in-use');
+          return;
+        }
+      }
+      /* ロスターにいる人がpresenceから消えたら猶予後に離脱扱い */
+      this.roster.forEach(p => {
+        if (p.instanceId === this.instanceId || this.peers[p.instanceId]) return;
+        this._after(PEER_GONE_GRACE_MS, () => {
+          if (this.intentional || this.peers[p.instanceId]) return;
+          if (this.roster.some(r => r.instanceId === p.instanceId)) this._handleGone(p.instanceId);
+        });
+      });
+    }
+    _handleGone(instanceId) {
+      const gone = this.roster.find(p => p.instanceId === instanceId);
+      if (!gone) return;
+      const wasHost = gone.seat === (this.roster.find(p => p.instanceId === this.hostId) || {}).seat;
+      this.roster = this.roster.filter(p => p.instanceId !== instanceId);
+      this._touch();   // 次の相手待ちに15分の猶予
+      if (this.cb.onPeerGone) this.cb.onPeerGone(gone.seat, gone.name);
+      if (wasHost && !this.isHost) {
+        const pool = this.roster.some(p => p.instanceId === this.instanceId)
+          ? this.roster
+          : this.roster.concat([{ instanceId: this.instanceId, joinedAt: this.joinedAt }]);
+        const heir = nextHost(pool, instanceId);
+        if (heir && heir.instanceId === this.instanceId) {
+          this.isHost = true; this.hostId = this.instanceId; this._track();
+          /* 配信seqを旧ホストの続きから振る。0に戻すと他ゲストが古い枚として捨てる */
+          this.seq = Math.max(this.seq, this.lastSnapSeq || 0);
+          this._status('ホストが退室しました。あなたがホストです');
+          this._sendLobby();
+          /* 直近スナップショットからシミュレーションを引き継ぐ */
+          if (this.cb.onPromoted) this.cb.onPromoted(this.lastSnapshot);
+          return;
+        }
+      }
+      if (this.isHost) this._sendLobby(); else this._emitLobby();
+    }
+    checkRematch() { if (this.isHost) this._checkRematch(); }
+    _checkRematch() {
+      const humanSeats = this.roster.map(p => p.seat);
+      this._send({ kind: 'rematchState', rematch: this.rematch });
+      if (this.cb.onRematch) this.cb.onRematch(this.rematch.slice());
+      if (rematchReady(this.rematch, humanSeats) && this.cb.onRematchReady) {
+        this.cb.onRematchReady();   // ホスト側が席を+1回転して startGame する想定
+      }
+    }
+    _onMessage(msg) {
+      if (!msg || msg.from === this.instanceId) return;
+      const inRoster = this.roster.some(p => p.instanceId === msg.from);
+      /* ロスター確定後の第三者の入力・状態・退室は受け付けない */
+      if (this.roster.length && !inRoster &&
+          ['input', 'snap', 'leave', 'rematch', 'start'].includes(msg.kind)) return;
+      this._touch();
+      if (msg.kind === 'hello' && this.isHost) {
+        if (inRoster) { this._sendLobby(); if (this.lastSnapshot) this._send({ kind: 'snap', snap: this.lastSnapshot }); return; }
+        if (this.roster.length >= Math.min(MAX_HUMANS, this.settings.humans || MAX_HUMANS)) {
+          this._send({ kind: 'reject', to: msg.from, reason: 'full' }); return;
+        }
+        if (this.started) { this._send({ kind: 'reject', to: msg.from, reason: 'playing' }); return; }
+        this.roster = assignSeats(this.roster.concat([{
+          instanceId: msg.from, name: cleanName(msg.name) || 'ゲスト',
+          seat: null, joinedAt: msg.joinedAt || Date.now() }]));
+        this._sendLobby();
+      } else if (msg.kind === 'reject' && msg.to === this.instanceId) {
+        this._status(msg.reason === 'full' ? '部屋は満員です' : 'その部屋は対戦中です');
+        this.leave(true);
+        if (this.cb.onClosed) this.cb.onClosed(msg.reason);
+      } else if (msg.kind === 'lobby' && !this.isHost) {
+        this.hostId = msg.hostId;
+        this.roster = Array.isArray(msg.roster) ? msg.roster : [];
+        this.settings = msg.settings || this.settings;
+        const me = this.roster.find(p => p.instanceId === this.instanceId);
+        if (me) this.mySeat = me.seat;
+        this._emitLobby();
+      } else if (msg.kind === 'start' && !this.isHost) {
+        this.hostId = msg.hostId; this.roster = msg.roster || this.roster;
+        this.settings = msg.settings || this.settings;
+        const me = this.roster.find(p => p.instanceId === this.instanceId);
+        if (me) this.mySeat = me.seat;
+        this.started = true; this.rematch = [false, false, false, false];
+        this.lastSnapSeq = -1;
+        if (this.cb.onStart) this.cb.onStart(msg);
+      } else if (msg.kind === 'input' && this.isHost) {
+        const sender = this.roster.find(p => p.instanceId === msg.from);
+        if (!sender || sender.seat !== msg.seat) return;      // 他人の席の入力は無効
+        const now = Date.now();
+        if (now - (this._lastInputAt[msg.seat] || 0) < 30) return;  // レート制限
+        this._lastInputAt[msg.seat] = now;
+        const input = sanitizeInput(msg.input);
+        if (input && this.cb.onInput) this.cb.onInput(msg.seat, input);
+      } else if (msg.kind === 'snap' && !this.isHost) {
+        const snap = msg.snap;
+        if (!snap || snap.seq <= this.lastSnapSeq) return;
+        this.lastSnapSeq = snap.seq; this.lastSnapshot = snap;
+        const decoded = decodeSnapshot(snap);
+        if (decoded && this.cb.onSnapshot) this.cb.onSnapshot(decoded);
+      } else if (msg.kind === 'rematch' && this.isHost) {
+        const sender = this.roster.find(p => p.instanceId === msg.from);
+        if (sender) { this.rematch[sender.seat] = true; this._checkRematch(); }
+      } else if (msg.kind === 'rematchState' && !this.isHost) {
+        this.rematch = msg.rematch || this.rematch;
+        if (this.cb.onRematch) this.cb.onRematch(this.rematch.slice());
+      } else if (msg.kind === 'leave') {
+        this._handleGone(msg.from);
+      }
+    }
+  }
+
+  return {
+    Room, cleanName, randomCode, parseInvite, buildInviteUrl, isExpired,
+    viewQuarters, rotatePoint, inputToCanonical, sanitizeInput,
+    assignSeats, nextHost, rematchReady,
+    encodeSnapshot, decodeSnapshot, encodeFishDefs, toDisplayState,
+    ROOM_IDLE_MS, INPUT_INTERVAL_MS, SNAPSHOT_INTERVAL_MS, MAX_HUMANS,
+    SEAT_POS, KIND_KEYS,
+  };
+});
+</script>
 <script>
 'use strict';
 /* フィッシングポンド原作再現改修
@@ -71,6 +657,45 @@ h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;colo
    操作: 指=竿先、約1.5cm下に糸/磁石。振り子物理、バケツ上を下へ引いて投入、
    自バケツ魚スワイプ配置、池/バケツ内は魚同士重ならない。 */
 const $=id=>document.getElementById(id);
+/* 【オンライン統合口】別班はここだけ使えば統合できる形にしておく。
+   コア判定（釣る/運ぶ/投入）は変更せず、出来事を購読＋状態スナップショット取得のみ。
+   例: __FP__.online.on('deposit',d=>send(d)); __FP__.online.snapshot() */
+const FPEvents={_h:{},
+  on(ev,fn){(this._h[ev]=this._h[ev]||[]).push(fn);return()=>{this._h[ev]=this._h[ev].filter(f=>f!==fn);};},
+  emit(ev,data){(this._h[ev]||[]).forEach(fn=>{try{fn(data);}catch(e){}});
+    try{document.dispatchEvent(new CustomEvent('fp:'+ev,{detail:data}));}catch(e){}}};
+function fpSnapshot(){
+  return {version:1,phase,seat:seatChoice,setNo,setTotal,timeLeft:Math.round(timeLeft*10)/10,
+    players:players.map(p=>({i:p.i,score:fishScore(p.i),total:p.total,guarding:p.guarding,
+      carry:p.carry?p.carry.kind:null,magnet:{x:Math.round(p.magnet.x),y:Math.round(p.magnet.y)}})),
+    fishes:fishes.map(f=>({kind:f.kind,state:f.state,owner:f.owner,
+      x:Math.round(f.x),y:Math.round(f.y),ang:Math.round(f.ang*100)/100}))};
+}
+const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+/* オンライン状態。online時は players/fishes/BUCKETS は正規座標(席0=TL,1=TR,2=BR,3=BL)で保持し、
+   描画/HUDだけ表示回転(自分=players[0]・左下/右下)へ差し替える。オフラインは mySeat=0 で従来どおり。 */
+let online=false,NET=null,mySeat=0,humanSeats=new Set([0]),rosterNames={};
+let remoteInput=[null,null,null,null],eventQueue=[],evSeq=0,onlineStarted=false;
+let snapPrev=null,snapCur=null,snapCurAt=0,guestSeenEv=new Set(),shownResultKey='';
+let rematchFlags=[false,false,false,false],localResult=null,snapAcc=0,createRetries=0;
+let localGuard=false,pendingLeverDeposit=false,predict=null,hostStartSnapSkip=false,inputSeq=0;
+const isMeSeat=i=>i===mySeat;
+/* 人間の重力は「その人の画面の下向き」を正規座標へ変換したもの。
+   正規座標の+Y固定だと回転席のゲストだけ糸が横に垂れてしまう。CPUは従来どおり+Y。 */
+function gravityForSeat(seat,pref){
+  if(!online)return{x:0,y:1};
+  const q=FishingOnline.viewQuarters(seat,pref||'BL');
+  const v=FishingOnline.rotatePoint(450,451,(4-q)%4);
+  return{x:v.x-450,y:v.y-450};
+}
+function nameOf(i){return isMeSeat(i)?'あなた':(rosterNames[i]||NAMES[(i-mySeat+4)%4]);}
+function displayNamesArr(){return [0,1,2,3].map(d=>nameOf((mySeat+d)%4));}
+function pushEvent(type,seat,from,kind,seat2){
+  if(!online||!NET||!NET.isHost)return;
+  eventQueue.push({id:++evSeq,type,seat,from:from==null?-1:from,kind:kind||null,seat2:seat2==null?-1:seat2});
+  if(eventQueue.length>40)eventQueue=eventQueue.slice(-40);
+}
 const cv=$('cv'),ctx=cv.getContext('2d');
 const W=900,H=900,POND={x:450,y:450,r:272},BUCKET_R=108;
 const SEATS={TL:{x:145,y:145},TR:{x:755,y:145},BR:{x:755,y:755},BL:{x:145,y:755}};
@@ -78,19 +703,35 @@ const RING=['TL','TR','BR','BL']; // 時計回り
 let seatChoice=localStorage.getItem('fp-seat')==='BR'?'BR':'BL';
 let BUCKETS=[];
 function applySeat(){
-  const start=RING.indexOf(seatChoice);
-  BUCKETS=[0,1,2,3].map(i=>SEATS[RING[(start+i)%4]]);
+  if(online){BUCKETS=RING.map(k=>SEATS[k]);} // 正規座標固定。席選択は表示回転にだけ使う
+  else{const start=RING.indexOf(seatChoice);
+  BUCKETS=[0,1,2,3].map(i=>SEATS[RING[(start+i)%4]]);}
   document.querySelectorAll('#seatRow .chip').forEach(b=>b.classList.toggle('sel',b.dataset.seat===seatChoice));
 }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let scale=1,dpr=1,lineLen=132; // 論理座標。実画面約1.5cm=56.7CSSpx
+const TOP_DOT_Y=44; // 最上バケツで最上に置かれた魚の金属点の目安（論理y）
 function resize(){
-  const st=$('stage').getBoundingClientRect(),s=Math.min(st.width/W,st.height/H);
+  const st=$('stage').getBoundingClientRect();
+  /* 横画面は盤面の上に指の帯を残す（下ギリギリは維持）。無いと糸が約2cmに縮み最上魚が指に隠れる */
+  const maxH=innerWidth>innerHeight?Math.max(240,st.height-64):st.height;
+  const s=Math.min(st.width/W,maxH/H);
   dpr=Math.min(2,window.devicePixelRatio||1);
   cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';
   cv.width=Math.round(W*s*dpr);cv.height=Math.round(H*s*dpr);scale=s;
-  lineLen=Math.max(86,Math.min(190,56.7/Math.max(s,0.2)));
+  /* 竿距離: 基本は指の下約1.5cm。ただし指を画面最上部まで上げたとき
+     磁石が最上バケツの最上の魚（TOP_DOT_Y）へ届く長さを超えないよう上限を付ける。
+     縦画面は盤面が下寄せで上部に指を置く余白があるため1.5cmのまま届く。 */
+  const boardTopPx=cv.getBoundingClientRect().top;
+  const reachCap=TOP_DOT_Y+boardTopPx/Math.max(s,0.2);
+  lineLen=clamp(Math.min(56.7/Math.max(s,0.2),reachCap),46,190);
+  /* 回転・リサイズ後も自分の竿とCPUの糸長を追従させる（他人の人間は各自の入力で届く） */
+  try{if(players.length)players.forEach(pl=>{if(isMeSeat(pl.i)||!pl.human)pl.lineLen=lineLen;});}catch(e){}
+  if(typeof phase!=='undefined')updateTopHint();
 }
 addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,60));
+if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 addEventListener('load',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('stage'));
 const KINDS={
@@ -102,14 +743,13 @@ const KINDS={
  nushi:{name:'ぬし',color:'#fffdf4',light:'#ffffff',edge:'#c9a227',pts:50,stars:7,count:1,bond:210,attach:20,dot:4.5,len:104,speed:7}
 };
 const KIND_KEYS=Object.keys(KINDS);
-const NAMES=['あなた','CPU あお','CPU みどり','CPU むらさき'];
+let NAMES=['あなた','CPU あお','CPU みどり','CPU むらさき']; // オンライン表示回転で一時差し替え
 const PCOLORS=['#ffd94d','#4db2ff','#5fd68a','#c58cff'];
 let players=[],fishes=[],mode='quick',cpuLv=1,phase='title';
 let timeLeft=0,setNo=1,setTotal=1,setSeconds=60,lastT=0,elapsed=0;
 const DBG={attach:0,drop:0,deposit:0,wipe:0,steal:0,blocked:0};
-const pointer={x:450,y:300,px:450,py:300,down:false,active:false,vx:0,vy:0,downAt:0,pull:0,pullStartY:null};
+const pointer={x:450,y:300,px:450,py:300,down:false,active:false,vx:0,vy:0,downAt:0,pull:0,pullStartY:null,t:0};
 let leverDown=true,inputMode=null,dragFish=null,dragOff={x:0,y:0},activePointerId=null,lastBlockToast=0,lastSwingSnd=0;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function fishLen(f){return KINDS[f.kind].len*(f.state==='bucket'?0.58:1);}
 function fishWid(f){return fishLen(f)*0.36;}
@@ -130,6 +770,12 @@ function segSegDist(a,b,c,d){
     segPointDist(c.x,c.y,a.x,a.y,b.x,b.y),segPointDist(d.x,d.y,a.x,a.y,b.x,b.y));
 }
 function capsuleDist(f,g){
+  /* 外接円で明らかに離れている組は下限値を返す（<3/<5判定には影響しない）。
+     配置・分離で全ペアを何百周も回すため、ここが開始時の固まりを決める。 */
+  const Lf=fishLen(f),Lg=fishLen(g);
+  const reach=Lf*0.48+fishWid(f)*0.52+Lg*0.48+fishWid(g)*0.52;
+  const cd=Math.hypot(f.x-g.x,f.y-g.y);
+  if(cd-reach>=5)return cd-reach;
   const a=capsule(f),b=capsule(g);
   return segSegDist({x:a.ax,y:a.ay},{x:a.bx,y:a.by},{x:b.ax,y:b.ay},{x:b.bx,y:b.by})-a.r-b.r;
 }
@@ -140,36 +786,62 @@ function metalDot(f){
 }
 function newPlayer(i){
   const b=BUCKETS[i];
-  return {i,bucket:b,score:0,total:0,
+  return {i,bucket:b,score:0,total:0,human:humanSeats.has(i),lineLen,leverDown:true,
+    inputDown:false,inputMode:null,inputAnchor:{x:b.x,y:b.y-lineLen},inputVel:{x:0,y:0},pull:0,grav:{x:0,y:1},
     anchor:{x:b.x,y:b.y-lineLen},anchorTarget:{x:b.x,y:b.y-lineLen},
     magnet:{x:b.x,y:b.y,px:b.x,py:b.y,vx:0,vy:0},
     target:{x:b.x,y:b.y},carry:null,carry2:null,guarding:false,mustCatch:false,
-    stun:0,swing:0,speed:0,accel:0,attachTarget:null,attachT:0,attachCooldown:0,
+    stun:0,swing:0,speed:0,speedSmooth:0,accel:0,z:0,attachTarget:null,attachT:0,attachCooldown:0,bite:0,biteFish:null,
     ai:{state:'idle',fish:null,t:0,guardT:0,ex:0,ey:0}};
 }
-function placePondFish(f){
+function placePondFish(f,thorough=false){
+  /* 空きが無くても既存の固定魚は動かさない。一番空いた候補へ置く */
+  let best=null,bestGap=-1e9;
+  const consider=()=>{
+    let gap=1e9;
+    for(const g of fishes){if(g===f||g.state!=='pond')continue;
+      gap=Math.min(gap,capsuleDist(f,g));
+      if(gap<5&&gap<=bestGap)break;} // これ以上良くならない候補だけ打ち切る
+    if(gap>bestGap){bestGap=gap;best={x:f.x,y:f.y,ang:f.ang};}
+    return gap>=5;
+  };
   for(let tries=0;tries<500;tries++){
     const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(POND.r-58);
     f.x=POND.x+Math.cos(a)*r;f.y=POND.y+Math.sin(a)*r;f.ang=Math.random()*Math.PI*2;
-    if(fishes.every(g=>g===f||g.state!=='pond'||!overlaps(f,g,5)))return;
+    if(consider())return;
   }
-  separatePond(220);
+  if(thorough){ // 全滅・落下の復帰だけ格子探索（開始配置では使わない）
+    const maxR=POND.r-fishLen(f)*0.54;
+    outer:
+    for(let gy=-maxR;gy<=maxR;gy+=14)for(let gx=-maxR;gx<=maxR;gx+=14){
+      if(gx*gx+gy*gy>maxR*maxR)continue;
+      for(let ai=0;ai<8;ai++){
+        f.x=POND.x+gx;f.y=POND.y+gy;f.ang=ai*Math.PI/4;
+        if(consider())return;
+        if(bestGap>=5)break outer;
+      }
+    }
+  }
+  if(best){f.x=best.x;f.y=best.y;f.ang=best.ang;}
 }
 function resetFish(){
   fishes=[];
   for(const k of KIND_KEYS)for(let n=0;n<KINDS[k].count;n++){
-    const f={kind:k,x:POND.x,y:POND.y,ang:0,wob:Math.random()*10,
-      bondMul:k==='blue'?0.75+Math.random()*0.6:1,state:'pond',owner:-1,bond:1,slot:0};
-    fishes.push(f);placePondFish(f);
+    fishes.push({kind:k,x:POND.x,y:POND.y,ang:0,wob:Math.random()*10,
+      bondMul:k==='blue'?0.75+Math.random()*0.6:1,state:'carry',owner:-1,bond:1,slot:0});
   }
+  /* 大きい魚から置くと配置失敗と分離の繰り返しが減る（配列順は維持） */
+  [...fishes].sort((a,b)=>KINDS[b.kind].len-KINDS[a.kind].len)
+    .forEach(f=>{f.state='pond';placePondFish(f,false);});
   separatePond(220);
 }
 function separatePond(iter=8){
   const pond=fishes.filter(f=>f.state==='pond');
   for(let it=0;it<iter;it++){
+    let moved=false;
     for(let i=0;i<pond.length;i++)for(let j=i+1;j<pond.length;j++){
       const a=pond[i],b=pond[j],d=capsuleDist(a,b);
-      if(d<5){
+      if(d<5){moved=true;
         let dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
         if(L<0.01){dx=Math.cos(i*2.4);dy=Math.sin(i*2.4);L=1;}
         const push=(5-d)/2+0.5;dx/=L;dy/=L;
@@ -177,26 +849,36 @@ function separatePond(iter=8){
       }
     }
     for(const f of pond){
-      const dx=f.x-POND.x,dy=f.y-POND.y,L=Math.hypot(dx,dy),max=POND.r-48;
-      if(L>max){f.x=POND.x+dx/L*max;f.y=POND.y+dy/L*max;}
+      const dx=f.x-POND.x,dy=f.y-POND.y,L=Math.hypot(dx,dy),max=POND.r-fishLen(f)*0.54;
+      if(L>max){moved=true;f.x=POND.x+dx/L*max;f.y=POND.y+dy/L*max;}
     }
+    if(!moved)break; // 重なりが無ければ220周回さない（開始時の固まり防止）
   }
 }
 function startSet(){
-  applySeat();resetFish();
+  applySeat();resetFish();eventQueue=[];localResult=null;shownResultKey='';
+  leverDown=true;localGuard=false;predict=null;updateLever();
   for(const p of players){
+    p.human=humanSeats.has(p.i);
+    p.lineLen=p.human?(isMeSeat(p.i)?lineLen:(p.lineLen||132)):lineLen;
+    p.leverDown=true;p.inputDown=false;p.inputMode=null;p.pull=0;
+    p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:'BL'):{x:0,y:1};
     p.bucket=BUCKETS[p.i];p.score=0;p.carry=null;p.carry2=null;p.guarding=false;
     p.mustCatch=false;p.stun=0;p.attachCooldown=0;
-    p.anchor.x=p.bucket.x;p.anchor.y=p.bucket.y-lineLen;p.anchorTarget.x=p.anchor.x;p.anchorTarget.y=p.anchor.y;
+    p.anchor.x=p.bucket.x-p.grav.x*p.lineLen;p.anchor.y=p.bucket.y-p.grav.y*p.lineLen;p.anchorTarget.x=p.anchor.x;p.anchorTarget.y=p.anchor.y;
+    p.inputAnchor.x=p.anchor.x;p.inputAnchor.y=p.anchor.y;
     p.magnet.x=p.bucket.x;p.magnet.y=p.bucket.y;p.magnet.px=p.bucket.x;p.magnet.py=p.bucket.y;
     p.magnet.vx=p.magnet.vy=0;p.target.x=p.bucket.x;p.target.y=p.bucket.y;
     p.ai={state:'idle',fish:null,t:Math.random()*0.8,guardT:0,ex:0,ey:0};
   }
   timeLeft=setSeconds;phase='play';
   $('titleOv').classList.add('hidden');$('resultOv').classList.add('hidden');
-  toast(setTotal>1?`セット${setNo} スタート！`:'スタート！');bgmStart();updateHud();
+  toast(setTotal>1?`セット${setNo} スタート！`:'スタート！');bgmStart('play');updateHud();
+  if(online&&NET&&NET.isHost&&!hostStartSnapSkip)sendSnapshotNow();
+  FPEvents.emit('setStart',{setNo,setTotal,seat:seatChoice});wakeLockOn();
 }
 function startGame(){
+  if(!online){mySeat=0;humanSeats=new Set([0]);rosterNames={};}
   applySeat();players=[0,1,2,3].map(newPlayer);
   if(mode==='quick'){setSeconds=60;setTotal=1;}else{setSeconds=180;setTotal=3;}
   setNo=1;startSet();
@@ -216,44 +898,68 @@ function endSet(reason,bonusPlayer){
     lines.push({i:p.i,s,total:p.total,bonus:p.i===bonusPlayer});});
   lines.sort((a,b)=>b.total-a.total);
   const final=setNo>=setTotal;
+  localResult={reason:reason||'',lines,final,setNo,bonusPlayer};
   $('resultTitle').textContent=final?'🏆 最終結果':`セット${setNo} 結果`;
   $('resultList').innerHTML=(reason?`<div style="font-size:15px;margin-bottom:8px">${reason}</div>`:'')+
-    lines.map((l,idx)=>`${idx+1}位 <span style="color:${PCOLORS[l.i]}">${NAMES[l.i]}</span> ${final?l.total+'点':l.s+'点（合計'+l.total+'）'}${l.bonus?' 🎉+50':''}`).join('<br>');
-  $('nextBtn').textContent=final?'もういちど':'つぎのセットへ';
+    lines.map((l,idx)=>`${idx+1}位 <span style="color:${PCOLORS[(l.i-mySeat+4)%4]}">${escapeHtml(nameOf(l.i))}</span> ${final?l.total+'点':l.s+'点（合計'+l.total+'）'}${l.bonus?' 🎉+50':''}`).join('<br>');
+  $('leaveBtn').style.display=online?'':'none';
+  $('rematchInfo').textContent='';
+  if(online&&final)$('nextBtn').textContent='もう1回（全員で再戦）';
+  else if(online&&NET&&!NET.isHost)$('nextBtn').textContent='ホストの開始を待っています…';
+  else $('nextBtn').textContent=final?'もういちど':'つぎのセットへ';
+  $('nextBtn').disabled=!!(online&&!final&&NET&&!NET.isHost);
   $('resultOv').classList.remove('hidden');
-  if(bonusPlayer===0||lines[0].i===0)sFanfare();else sEnd();
-  updateHud();
+  if(bonusPlayer>=0)sBonus(bonusPlayer===mySeat);else if(lines[0].i===mySeat)sFanfare();else sEnd();
+  updateHud();FPEvents.emit('setEnd',{setNo,final,lines});wakeLockOff();
+  if(online&&NET&&NET.isHost)sendSnapshotNow();
 }
 $('nextBtn').onclick=()=>{
-  if(setNo>=setTotal){phase='title';$('resultOv').classList.add('hidden');$('titleOv').classList.remove('hidden');updateHud();}
+  if(online&&NET){
+    if(setNo>=setTotal){NET.requestRematch();$('nextBtn').disabled=true;
+      $('rematchInfo').textContent='再戦を希望しました。全員が押すと始まります';}
+    else if(NET.isHost){setNo++;startSet();}
+    return;
+  }
+  if(setNo>=setTotal){phase='title';$('resultOv').classList.add('hidden');$('titleOv').classList.remove('hidden');updateHud();bgmStart('title');}
   else{setNo++;startSet();}
 };
+$('leaveBtn').onclick=()=>leaveOnline('部屋を出ました');
 /* ---------- HUD ---------- */
 function buildHud(){
   const hud=$('hud');hud.innerHTML='';
   [1,2,3,0].forEach((i,idx)=>{
     if(idx===2){const m=document.createElement('div');m.id='mid';m.innerHTML='<div id="time">--</div><div id="setinfo"></div>';hud.appendChild(m);}
     const d=document.createElement('div');d.className='score'+(i===0?' me':'');d.id='score'+i;
-    d.innerHTML=`<div class="nm" style="color:${PCOLORS[i]}">${NAMES[i]}</div><div class="pt">0</div><div class="bk"></div>`;hud.appendChild(d);
+    d.innerHTML=`<div class="nm" style="color:${PCOLORS[i]}">${escapeHtml(displayNamesArr()[i])}</div><div class="pt">0</div><div class="bk"></div>`;hud.appendChild(d);
   });
 }
 const EMOJI={black:'⚫',white:'⚪',blue:'🔵',yellow:'🟡',red:'🔴',nushi:'👑'};
 function updateHud(){
+  const restore=online?swapToDisplay():null;
   players.forEach(p=>{
     const el=$('score'+p.i);if(!el)return;
-    el.querySelector('.pt').innerHTML=fishScore(p.i)+(setTotal>1?` <small>合計${p.total+fishScore(p.i)}</small>`:'');
+    el.querySelector('.pt').innerHTML=fishScore(p.i)+(setTotal>1?` <small>合計${phase==='setend'?p.total:p.total+fishScore(p.i)}</small>`:'');
     const c={};bucketFish(p.i).forEach(f=>c[f.kind]=(c[f.kind]||0)+1);
     el.querySelector('.bk').textContent=Object.entries(c).map(([k,n])=>EMOJI[k]+(n>1?n:'')).join(' ')||'—';
   });
   const t=$('time');if(t)t.textContent=Math.max(0,Math.ceil(timeLeft));
-  const si=$('setinfo');if(si)si.textContent=setTotal>1?`セット ${setNo}/${setTotal}`:'60秒勝負';
-  const gb=$('guardBtn'),me=players[0];
+  const si=$('setinfo');if(si)si.textContent=setTotal>1?`セット ${setNo}/${setTotal}`:(online?'オンライン 60秒':'60秒勝負');
+  if(restore)restore();
+  $('bar').style.visibility='visible'; // 音ボタンはタイトル・結果でも押せる
+  $('leverBtn').style.visibility=phase==='play'?'visible':'hidden';
+  updateTopHint();
+  const gb=$('guardBtn'),me=players[mySeat];
   if(me){
-    gb.disabled=phase!=='play'||(!me.guarding&&(me.mustCatch||me.carry||me.carry2));
+    const guarding=(online&&NET&&!NET.isHost)?localGuard:me.guarding;
+    gb.disabled=phase!=='play'||(!guarding&&(me.mustCatch||me.carry||me.carry2));
     gb.style.visibility=phase==='play'?'visible':'hidden';
-    gb.classList.toggle('on',me.guarding);
-    gb.textContent=me.guarding?'🛡 みはり中（タップで釣りへ）':me.mustCatch?'🛡 1匹釣るまで見張れない':'🛡 みはる';
+    gb.classList.toggle('on',guarding);
+    gb.textContent=guarding?'🛡 みはり中（タップで釣りへ）':me.mustCatch?'🛡 1匹釣るまで見張れない':'🛡 みはる';
   }
+}
+function updateTopHint(){
+  const st=$('stage').getBoundingClientRect(),gap=st.height-H*scale;
+  $('topHint').style.opacity=(phase==='play'&&gap>90)?1:0;
 }
 let toastTimer=null;
 function toast(msg,ms=1500){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,ms);}
@@ -261,39 +967,66 @@ function toast(msg,ms=1500){const t=$('toast');t.textContent=msg;t.style.opacity
 /* ---------- 入力 ---------- */
 function toLogical(e){
   const r=cv.getBoundingClientRect();
-  return {x:clamp((e.clientX-r.left)/r.width*W,0,W),y:clamp((e.clientY-r.top)/r.height*H,0,H)};
+  /* 指は盤面より上（HUD付近）にも置ける。最上バケツの最上の魚へ竿が届くため
+     yは負の論理座標を許す（磁石自体は盤面内にクランプされる）。 */
+  return {x:clamp((e.clientX-r.left)/r.width*W,-60,W+60),
+          y:clamp((e.clientY-r.top)/r.height*H,-lineLen-60,H)};
 }
-const stageEl=$('stage');
-function ownBucketFishAt(pt){
-  const me=players[0];if(!me||dist(pt,me.bucket)>BUCKET_R+8)return null;
-  let best=null,bd=1e9;
-  for(const f of bucketFish(0)){
+const stageEl=$('app');
+/* 画面ロック: ドラッグでページがスクロール／引っぱり更新／ピンチ拡大に奪われない */
+document.addEventListener('touchmove',e=>{
+  if(phase==='play'||!(e.target.closest&&e.target.closest('.overlay')))e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+stageEl.addEventListener('contextmenu',e=>e.preventDefault());
+let wakeLock=null;
+async function wakeLockOn(){try{if(navigator.wakeLock&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+function wakeLockOff(){try{if(wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}}
+function ownBucketFishAt(pt){ // ptは表示座標。戻り値は正規座標の魚オブジェクト
+  const myBucketDisp=online?SEATS[seatChoice]:players[0].bucket;
+  if(!players[mySeat]||dist(pt,myBucketDisp)>BUCKET_R+8)return null;
+  const restore=online?swapToDisplay():null;
+  let bestIdx=-1,bd=1e9;
+  fishes.forEach((f,idx)=>{
+    if(f.state!=='bucket'||f.owner!==0)return;
     const c=capsule(f),d=segPointDist(pt.x,pt.y,c.ax,c.ay,c.bx,c.by)-c.r;
-    if(d<34&&d<bd){best=f;bd=d;}
-  }
-  return best;
+    if(d<34&&d<bd){bestIdx=idx;bd=d;}
+  });
+  if(restore)restore();
+  return bestIdx>=0?fishes[bestIdx]:null;
 }
 stageEl.addEventListener('pointerdown',e=>{
   if(phase!=='play'||activePointerId!==null)return;
+  if(e.target.closest&&e.target.closest('button,.overlay'))return; // ボタンは別指で押せる
   if(soundOn)audioInit();
-  const pt=toLogical(e),me=players[0];
+  const pt=toLogical(e),me=players[mySeat];
   activePointerId=e.pointerId;
   try{stageEl.setPointerCapture(e.pointerId);}catch(err){}
-  pointer.x=pointer.px=pt.x;pointer.y=pointer.py=pt.y;pointer.vx=pointer.vy=0;
+  pointer.x=pointer.px=pt.x;pointer.y=pointer.py=pt.y;pointer.vx=pointer.vy=0;pointer.t=e.timeStamp||performance.now();
   pointer.down=true;pointer.active=true;pointer.downAt=elapsed;pointer.pull=0;pointer.pullStartY=null;
   const bf=!me.carry&&!me.carry2?ownBucketFishAt(pt):null;
   if(bf){
-    inputMode='arrange';dragFish=bf;dragOff.x=bf.x-pt.x;dragOff.y=bf.y-pt.y;
+    inputMode='arrange';dragFish=bf;
+    const cpt=displayToCanonical(pt.x,pt.y);dragOff.x=bf.x-cpt.x;dragOff.y=bf.y-cpt.y;
     toast('🐟 スワイプで並べ替え',800);sArrange();
   }else{
     inputMode='fish';
-    if(me.guarding){me.guarding=false;me.mustCatch=true;updateHud();}
+    if(online&&NET&&!NET.isHost){if(localGuard){localGuard=false;updateHud();}}
+    else if(me.guarding){me.guarding=false;me.mustCatch=true;updateHud();}
     // 指の下約1.5cmに糸と磁石が出現。連打ワープ防止に距離に応じた待ちを入れる。
-    const jump=Math.hypot(pt.x-me.magnet.x,pt.y+lineLen-me.magnet.y);
-    me.anchorTarget.x=pt.x;me.anchorTarget.y=pt.y;
-    if(!me.carry&&!me.carry2){
-      me.anchor.x=pt.x;me.anchor.y=pt.y;
-      me.magnet.x=pt.x;me.magnet.y=Math.min(H-18,pt.y+lineLen);
+    const cpt=displayToCanonical(pt.x,pt.y);
+    const cmag=displayToCanonical(pt.x,pt.y+lineLen);
+    const jump=Math.hypot(cmag.x-me.magnet.x,cmag.y-me.magnet.y);
+    me.inputDown=true;me.inputMode='fish';me.pull=0;me.inputAnchor.x=cpt.x;me.inputAnchor.y=cpt.y;
+    me.anchorTarget.x=cpt.x;me.anchorTarget.y=cpt.y;
+    if(online&&NET&&!NET.isHost){
+      predict={anchor:{x:pt.x,y:pt.y},magnet:{x:clamp(pt.x,18,W-18),y:clamp(pt.y+lineLen,18,H-18),px:0,py:0}};
+      predict.magnet.px=predict.magnet.x;predict.magnet.py=predict.magnet.y;
+      sendLocalInput(true);
+    }else if(!me.carry&&!me.carry2){
+      me.anchor.x=cpt.x;me.anchor.y=cpt.y;
+      me.magnet.x=clamp(cmag.x,18,W-18);me.magnet.y=clamp(cmag.y,18,H-18);
       me.magnet.px=me.magnet.x;me.magnet.py=me.magnet.y;me.magnet.vx=me.magnet.vy=0;
       me.attachCooldown=Math.max(me.attachCooldown,Math.min(0.9,0.16+jump/1100));
     }
@@ -303,49 +1036,83 @@ stageEl.addEventListener('pointerdown',e=>{
 stageEl.addEventListener('pointermove',e=>{
   if(e.pointerId!==activePointerId||!pointer.down)return;
   const pt=toLogical(e);
-  pointer.vx=(pt.x-pointer.x)*60;pointer.vy=(pt.y-pointer.y)*60;
-  if(inputMode==='fish'&&players[0].carry&&dist(players[0].magnet,players[0].bucket)<BUCKET_R+24){
+  const nowT=e.timeStamp||performance.now();
+  const pdt=clamp((nowT-(pointer.t||nowT))/1000,1/240,0.1);pointer.t=nowT;
+  pointer.vx=(pt.x-pointer.x)/pdt;pointer.vy=(pt.y-pointer.y)/pdt; // イベント頻度に依存しない実速度
+  const meM=players[mySeat];
+  if(meM){const cv2=displayVecToCanonical(pointer.vx,pointer.vy);meM.inputVel.x=cv2.x;meM.inputVel.y=cv2.y;
+    const cpt2=displayToCanonical(pt.x,pt.y);meM.inputAnchor.x=cpt2.x;meM.inputAnchor.y=cpt2.y;meM.pull=pointer.pull;}
+  const myMagDisp=(online&&predict)?predict.magnet:(meM?canonicalToDisplay(meM.magnet.x,meM.magnet.y):pt); // ゲストは予測磁石でpull判定
+  const myBucketDisp=online?SEATS[seatChoice]:(meM?meM.bucket:pt);
+  if(inputMode==='fish'&&meM&&meM.carry&&dist(myMagDisp,myBucketDisp)<BUCKET_R+24){
+    // 磁石がバケツ範囲を出たら数え直し（離れた所で引いて戻るだけでは入らない）
     if(pointer.pullStartY===null||pt.y<pointer.pullStartY)pointer.pullStartY=Math.min(pointer.y,pt.y);
     pointer.pull=Math.max(0,pt.y-pointer.pullStartY);
   }else{pointer.pull=0;pointer.pullStartY=null;}
   pointer.px=pointer.x;pointer.py=pointer.y;pointer.x=pt.x;pointer.y=pt.y;
+  if(meM)meM.pull=pointer.pull;
   if(inputMode==='arrange'&&dragFish){
-    if(dragFish.state!=='bucket'||dragFish.owner!==0){dragFish=null;inputMode=null;return;}
-    dragFish.x=pt.x+dragOff.x;dragFish.y=pt.y+dragOff.y;
-    resolveBucket(0,dragFish);
+    if(dragFish.state!=='bucket'||dragFish.owner!==mySeat){dragFish=null;inputMode=null;return;}
+    const cpt=displayToCanonical(pt.x,pt.y);
+    dragFish.x=cpt.x+dragOff.x;dragFish.y=cpt.y+dragOff.y;
+    resolveBucket(mySeat,dragFish);
   }
+  if(online&&NET&&!NET.isHost)sendLocalInput(false);
 });
 function endPointer(e){
   if(e.pointerId!==activePointerId)return;
   pointer.down=false;pointer.active=false;activePointerId=null;
-  if(inputMode==='arrange'&&dragFish){resolveBucket(0,dragFish);sArrange();}
+  const me=players[mySeat];if(me){me.inputDown=false;me.inputMode=null;me.pull=0;}
+  if(inputMode==='arrange'&&dragFish){resolveBucket(mySeat,dragFish);sArrange();}
+  if(online&&NET&&!NET.isHost)sendLocalInput(false); // arrange最終位置を消す前に送る
   inputMode=null;dragFish=null;pointer.pull=0;pointer.pullStartY=null;
 }
 stageEl.addEventListener('pointerup',endPointer);
 stageEl.addEventListener('pointercancel',endPointer);
 $('guardBtn').onclick=()=>{
-  const me=players[0];if(!me||phase!=='play')return;
+  const me=players[mySeat];if(!me||phase!=='play')return;
+  if(online&&NET&&!NET.isHost){
+    if(localGuard)localGuard=false;
+    else if(!me.mustCatch&&!me.carry&&!me.carry2)localGuard=true;
+    sendLocalInput(false);sGuard(localGuard);updateHud();return;
+  }
   if(me.guarding){me.guarding=false;me.mustCatch=true;}
   else if(!me.mustCatch&&!me.carry&&!me.carry2)me.guarding=true;
-  updateHud();
+  sGuard(me.guarding);updateHud();
 };
 document.querySelectorAll('#seatRow .chip').forEach(b=>b.onclick=()=>{
   seatChoice=b.dataset.seat;localStorage.setItem('fp-seat',seatChoice);applySeat();
-  players=[0,1,2,3].map(newPlayer);resetFish();updateHud();
+  if(!online){players=[0,1,2,3].map(newPlayer);resetFish();}
+  buildHud();updateHud();
 });
-document.querySelectorAll('#modeRow .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#modeRow .chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');mode=b.dataset.mode;
+function syncSettingChips(){
+  document.querySelectorAll('#modeRow .chip,#lobbyModeRow .chip').forEach(x=>x.classList.toggle('sel',x.dataset.mode===mode));
+  document.querySelectorAll('#cpuRow .chip,#lobbyCpuRow .chip').forEach(x=>x.classList.toggle('sel',+x.dataset.cpu===cpuLv));
+}
+document.querySelectorAll('#modeRow .chip,#lobbyModeRow .chip').forEach(b=>b.onclick=()=>{
+  if(online&&NET&&!NET.isHost)return; // 設定はホストのみ
+  mode=b.dataset.mode;syncSettingChips();
+  if(online&&NET&&NET.isHost)NET.setSettings({mode,cpuLv});
 });
-document.querySelectorAll('#cpuRow .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#cpuRow .chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');cpuLv=+b.dataset.cpu;
+document.querySelectorAll('#cpuRow .chip,#lobbyCpuRow .chip').forEach(b=>b.onclick=()=>{
+  if(online&&NET&&!NET.isHost)return;
+  cpuLv=+b.dataset.cpu;syncSettingChips();
+  if(online&&NET&&NET.isHost)NET.setSettings({mode,cpuLv});
 });
 function updateLever(){
-  const b=$('leverBtn');b.textContent=leverDown?'⬇ 降ろしてる':'⬆ 上げてる';
+  const b=$('leverBtn');
+  b.textContent=leverDown?'⬆ 上げる':'⬇ 下げる'; // 押したときの動作を表示
   b.classList.toggle('up',!leverDown);
+  b.setAttribute('aria-pressed',String(!leverDown));
 }
 $('leverBtn').onclick=()=>{
-  leverDown=!leverDown;updateLever();sLine();
-  const me=players[0];
+  leverDown=!leverDown;updateLever();sLever(leverDown);
+  const me=players[mySeat];if(me)me.leverDown=leverDown;
+  FPEvents.emit('lever',{down:leverDown});
+  if(online&&NET&&!NET.isHost){
+    if(leverDown&&phase==='play')pendingLeverDeposit=true;
+    sendLocalInput(false);return;
+  }
   if(leverDown&&me&&phase==='play'&&me.carry&&dist(me.magnet,me.bucket)<BUCKET_R+18){
     const f=me.carry;me.carry=null;deposit(me,f,me.i);
     if(me.carry2){me.carry=me.carry2;me.carry2=null;}
@@ -356,7 +1123,7 @@ $('startBtn').onclick=()=>{audioInit();startGame();};
 /* ---------- バケツ内配置（重ならない） ---------- */
 function clampBucketFish(f){
   const b=BUCKETS[f.owner],dx=f.x-b.x,dy=f.y-b.y,L=Math.hypot(dx,dy);
-  const max=BUCKET_R-fishLen(f)*0.50;
+  const max=BUCKET_R-fishLen(f)*0.54;
   if(L>max){f.x=b.x+dx/L*max;f.y=b.y+dy/L*max;}
 }
 function resolveBucket(owner,held=null,iter=28){
@@ -401,19 +1168,24 @@ function findBucketSpot(f,owner,near){
 /* ---------- 振り子物理 ---------- */
 function stepMagnet(p,dt){
   const m=p.magnet;
+  {const dec=Math.max(0,1-dt*9);
+   if(isMeSeat(p.i)){pointer.vx*=dec;pointer.vy*=dec;}
+   if(p.human){p.inputVel.x*=dec;p.inputVel.y*=dec;}} // ゲストが止めても食いつき速度が残らない
+  const zTarget=p.human?(p.leverDown?0:1):(p.carry?1:0);
+  p.z+=(zTarget-p.z)*Math.min(1,dt*7);if(Math.abs(zTarget-p.z)<0.01)p.z=zTarget;
   if(p.stun>0)p.stun-=dt;
   if(p.attachCooldown>0)p.attachCooldown-=dt;
   // アンカー（竿先）決定
-  if(p.i===0){
-    if(inputMode==='fish'&&pointer.down){p.anchorTarget.x=pointer.x;p.anchorTarget.y=pointer.y;}
-    else if(p.guarding){p.anchorTarget.x=p.bucket.x;p.anchorTarget.y=p.bucket.y-lineLen;}
+  if(p.human){
+    if(p.inputMode==='fish'&&p.inputDown){p.anchorTarget.x=p.inputAnchor.x;p.anchorTarget.y=p.inputAnchor.y;}
+    else if(p.guarding){p.anchorTarget.x=p.bucket.x-p.grav.x*p.lineLen;p.anchorTarget.y=p.bucket.y-p.grav.y*p.lineLen;}
     const adx=p.anchorTarget.x-p.anchor.x,ady=p.anchorTarget.y-p.anchor.y,ad=Math.hypot(adx,ady);
     const maxMove=1150*dt;
     if(ad>maxMove){p.anchor.x+=adx/ad*maxMove;p.anchor.y+=ady/ad*maxMove;}
     else{p.anchor.x=p.anchorTarget.x;p.anchor.y=p.anchorTarget.y;}
   }else{
     // CPUは目標磁石位置の真上に竿先を置く（同じ糸長）
-    const tx=p.guarding?p.bucket.x:p.target.x,ty=(p.guarding?p.bucket.y:p.target.y)-lineLen;
+    const tx=(p.guarding?p.bucket.x:p.target.x)-p.grav.x*p.lineLen,ty=(p.guarding?p.bucket.y:p.target.y)-p.grav.y*p.lineLen;
     const k=1-Math.exp(-dt*4.6);
     p.anchor.x+=(tx-p.anchor.x)*k;p.anchor.y+=(ty-p.anchor.y)*k;
   }
@@ -421,24 +1193,29 @@ function stepMagnet(p,dt){
   for(let s=0;s<sub;s++){
     const vx=(m.x-m.px)*0.992,vy=(m.y-m.py)*0.992;
     m.px=m.x;m.py=m.y;
-    const grav=p.stun>0?500:2500;
-    m.x+=vx;m.y+=vy+grav*sdt*sdt;
-    // 糸長拘束（速く動かして止めると振り子として揺れる）
+    const grav=p.stun>0?500:2500,g=p.grav,tx2=g.y,ty2=-g.x; // t=重力に直交する横方向
+    m.x+=vx+g.x*grav*sdt*sdt;m.y+=vy+g.y*grav*sdt*sdt;
+    // 糸長拘束（重力方向を中心に±54°。速く動かして止めると振り子として揺れる）
     for(let it=0;it<3;it++){
-      let dx=m.x-p.anchor.x,dy=m.y-p.anchor.y,L=Math.hypot(dx,dy)||0.001;
-      let ang=Math.atan2(dx,dy);ang=clamp(ang,-0.95,0.95);
-      m.x=p.anchor.x+Math.sin(ang)*lineLen;m.y=p.anchor.y+Math.cos(ang)*lineLen;
+      const dx=m.x-p.anchor.x,dy=m.y-p.anchor.y;
+      let ang=Math.atan2(dx*tx2+dy*ty2,dx*g.x+dy*g.y);ang=clamp(ang,-0.95,0.95);
+      m.x=p.anchor.x+(g.x*Math.cos(ang)+tx2*Math.sin(ang))*p.lineLen;
+      m.y=p.anchor.y+(g.y*Math.cos(ang)+ty2*Math.sin(ang))*p.lineLen;
     }
     m.x=clamp(m.x,18,W-18);m.y=clamp(m.y,18,H-18);
   }
   m.vx=(m.x-m.px)/dt;m.vy=(m.y-m.py)/dt;
   p.speed=Math.hypot(m.vx,m.vy);
-  p.swing=Math.abs(Math.atan2(m.x-p.anchor.x,m.y-p.anchor.y));
+  p.speedSmooth+=(p.speed-p.speedSmooth)*Math.min(1,dt*6); // 運搬判定は瞬間の揺れでなく平均速度
+  {const dx=m.x-p.anchor.x,dy=m.y-p.anchor.y;
+   p.swing=Math.abs(Math.atan2(dx*p.grav.y-dy*p.grav.x,dx*p.grav.x+dy*p.grav.y));}
   p.accel=p.swing*1800+Math.abs(p.speed-(p.prevSpeed||0))/Math.max(dt,0.001)*0.12;
   p.prevSpeed=p.speed;
-  if(p.i===0&&p.speed>650&&elapsed-lastSwingSnd>0.45){lastSwingSnd=elapsed;sSwing();}
+  if(isMeSeat(p.i)&&p.speed>650&&elapsed-lastSwingSnd>0.45){lastSwingSnd=elapsed;sSwing();}
   if(!p.guarding&&dist(m,POND)<POND.r)p.mustCatch=true;
   // バケツ内の魚は磁石の障害物。特に黒を回り込む必要がある。
+  // ただし上げている間（zが高い）は魚の上を通り過ぎできる。
+  if(p.z>0.5)return;
   for(let owner=0;owner<4;owner++){
     if(dist(m,BUCKETS[owner])>BUCKET_R+30)continue;
     for(const f of bucketFish(owner)){
@@ -450,7 +1227,7 @@ function stepMagnet(p,dt){
         m.x+=dx/L*(min-d);m.y+=dy/L*(min-d);
         // 糸長を再拘束
         dx=m.x-p.anchor.x;dy=m.y-p.anchor.y;L=Math.hypot(dx,dy)||1;
-        m.x=p.anchor.x+dx/L*lineLen;m.y=p.anchor.y+dy/L*lineLen;
+        m.x=p.anchor.x+dx/L*p.lineLen;m.y=p.anchor.y+dy/L*p.lineLen;
       }
     }
   }
@@ -473,19 +1250,19 @@ function blackBlocks(p,f){
 }
 function tryAttach(p,dt){
   if(p.carry||p.guarding||p.stun>0||p.attachCooldown>0)return;
-  if(p.i===0&&!leverDown){
-    if(inputMode==='fish'&&elapsed-(p.leverHintT||0)>2.4&&fishes.some(f=>f.state!=='carry'&&dist(p.magnet,metalDot(f))<70)){
-      p.leverHintT=elapsed;toast('⬇ レバーを降ろすと釣れるよ',1000);}
+  if(p.human&&!p.leverDown){
+    if(isMeSeat(p.i)&&inputMode==='fish'&&elapsed-(p.leverHintT||0)>2.4&&fishes.some(f=>f.state!=='carry'&&dist(p.magnet,metalDot(f))<70)){
+      p.leverHintT=elapsed;toast('⬇「下げる」を押すと釣れるよ',1000);}
     return;
   }
-  if(p.i===0&&inputMode!=='fish')return;
+  if(p.human&&p.inputMode!=='fish')return;
   let best=null,bd=1e9,blocked=false;
   for(const f of fishes){
     const d=KINDS[f.kind];let ok=false;
     if(f.state==='pond')ok=true;
     else if(f.state==='bucket'&&neighbours(p.i).includes(f.owner)){
       if(players[f.owner].guarding){
-        if(dist(p.magnet,f)<76&&p.i===0&&elapsed-lastBlockToast>1.2){
+        if(dist(p.magnet,f)<76&&isMeSeat(p.i)&&elapsed-lastBlockToast>1.2){
           lastBlockToast=elapsed;toast('🛡 見張られてる！横取りできない',900);}
         continue;
       }
@@ -493,39 +1270,58 @@ function tryAttach(p,dt){
     }
     if(!ok)continue;
     const dot=metalDot(f),dd=Math.hypot(p.magnet.x-dot.x,p.magnet.y-dot.y);
-    const range=d.attach+(p.i===0?14:2);
+    const range=d.attach+(p.human?14:2); // 人間全員に優遇、CPUだけハンデ
     if(dd<range){
       if(blackBlocks(p,f)){blocked=true;continue;}
       if(dd<bd){best=f;bd=dd;}
     }
   }
   if(!best){
-    p.attachTarget=null;p.attachT=0;
-    if(blocked&&p.i===0&&elapsed-lastBlockToast>1.2){
+    p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;
+    if(blocked&&isMeSeat(p.i)&&elapsed-lastBlockToast>1.2){
       lastBlockToast=elapsed;DBG.blocked++;toast('⚫ 黒がじゃま！回り込んで狙おう',1000);sBlocked();}
     return;
   }
-  if(p.i!==0&&best.kind==='black'&&p.ai.fish!==best){p.attachCooldown=0.25;return;}
-  const d=KINDS[best.kind],speedLimit=(110+d.bond*0.30)*(p.i===0?1:0.72);
+  if(!p.human&&best.kind==='black'&&p.ai.fish!==best){p.attachCooldown=0.25;return;}
+  const d=KINDS[best.kind],speedLimit=(110+d.bond*0.30)*(p.human?1:0.72);
   if(p.speed>speedLimit){
-    if(p.i===0&&p.attachTarget!==best)toast('💨 勢いが強すぎて付かない…そっと',800);
-    p.attachTarget=best;p.attachT=0;return;
+    if(isMeSeat(p.i)&&p.attachTarget!==best)toast('💨 勢いが強すぎて付かない…そっと',800);
+    p.attachTarget=best;p.attachT=0;p.bite=0;p.biteFish=best;return;
   }
-  if(p.attachTarget===best)p.attachT+=dt;else{p.attachTarget=best;p.attachT=0;}
-  if(p.attachT<0.07+d.stars*0.022+(p.i===0?0:0.13))return;
-  p.attachTarget=null;p.attachT=0;
+  /* 釣りにくい魚（★3以上）は、しっぽ側から頭の向きへゆっくり動かすと食いつく。
+     静止でも少しずつ、逆向き・横向きはほとんど食いつかない。CPUは従来どおり。 */
+  let rate=1;
+  if(p.human&&d.stars>=3){
+    const hx=Math.cos(best.ang),hy=Math.sin(best.ang);
+    const fvx=p.inputMode==='fish'?p.inputVel.x:p.magnet.vx;
+    const fvy=p.inputMode==='fish'?p.inputVel.y:p.magnet.vy;
+    const fspeed=Math.hypot(fvx,fvy),along=fvx*hx+fvy*hy;
+    const align=fspeed>1?along/fspeed:0;
+    if(along>=16&&align>0.5&&fspeed<=520)rate=2.6; // 頭方向へゆっくり＝食いつく（速いスワイプは不可）
+    else if(fspeed<38&&p.speed<70)rate=0.55;   // 静止でも少しずつ
+    else{rate=0.22;
+      if(isMeSeat(p.i)&&elapsed-(p.biteHintT||0)>2.6){p.biteHintT=elapsed;
+        toast('🐟 しっぽ側から頭の向きへそーっと',1100);}}
+  }
+  if(p.attachTarget===best)p.attachT+=dt*rate;else{p.attachTarget=best;p.attachT=0;if(isMeSeat(p.i))sNibble(best.kind);}
+  const need=(p.human&&d.stars>=3)?0.16+d.stars*0.05:0.07+d.stars*0.022+(p.human?0:0.13);
+  p.bite=clamp(p.attachT/need,0,1);p.biteFish=best;
+  if(p.attachT<need)return;
+  p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;
   const wasBucket=best.state==='bucket',from=best.owner;
   best.state='carry';best.owner=p.i;best.bond=1;best.carryFrom=wasBucket?from:-1;DBG.attach++;if(wasBucket)DBG.steal++;
-  p.carry=best;sAttach(best.kind,p.i);
+  FPEvents.emit('attach',{player:p.i,kind:best.kind,steal:wasBucket,from:wasBucket?from:null});
+  pushEvent(wasBucket?'steal':'attach',p.i,wasBucket?from:-1,best.kind);
+  p.carry=best;sAttach(best.kind,p.i,wasBucket,wasBucket?from:-1);
   if(wasBucket){
-    if(p.i===0)toast(`😏 ${NAMES[from]}から横取り！`);
-    else if(from===0)toast(`😱 ${NAMES[p.i]}に横取りされた！`);
+    if(isMeSeat(p.i))toast(`😏 ${nameOf(from)}から横取り！`);
+    else if(isMeSeat(from))toast(`😱 ${nameOf(p.i)}に横取りされた！`);
     updateHud();
   }
   if(best.kind!=='black'&&Math.random()<0.06){
     const near=fishes.find(f=>f.kind==='black'&&f.state==='pond'&&dist(f,best)<54);
     if(near){near.state='carry';near.owner=p.i;near.bond=1;near.carryFrom=-1;p.carry2=near;
-      if(p.i===0)toast('⚫ 黒い魚も連れてきた！',1400);}
+      if(isMeSeat(p.i))toast('⚫ 黒い魚も連れてきた！',1400);}
   }
 }
 function dropFish(p,f,reason){
@@ -536,50 +1332,76 @@ function dropFish(p,f,reason){
     deposit(p,f,i);return;
   }
   f.state='pond';f.owner=-1;DBG.drop++;
-  f.x=m.x;f.y=m.y+24;f.ang=Math.random()*Math.PI*2;
-  const dx=f.x-POND.x,dy=f.y-POND.y,L=Math.hypot(dx,dy),max=POND.r-50;
-  if(L>max){f.x=POND.x+dx/L*max;f.y=POND.y+dy/L*max;}
-  separatePond(24);
-  if(p.i===0&&reason==='detach')toast('💦 外れて落ちた！',900);
+  f.ang=Math.random()*Math.PI*2;
+  placePondNear(f,m.x,m.y+24); // 他の固定魚は動かさず、空き場所へ置く
+  FPEvents.emit('drop',{player:p.i,kind:f.kind});
+  pushEvent('drop',p.i,-1,f.kind);
+  if(isMeSeat(p.i)&&reason==='detach')toast('💦 外れて落ちた！',900);
   sSplash(p.i);
+}
+function placePondNear(f,nx,ny){
+  const max=POND.r-fishLen(f)*0.54;
+  for(let ring=0;ring<=16;ring++)for(let n=0;n<Math.max(1,ring*10);n++){
+    const a=n/Math.max(1,ring*10)*Math.PI*2;
+    let x=nx+Math.cos(a)*ring*15,y=ny+Math.sin(a)*ring*15;
+    const dx=x-POND.x,dy=y-POND.y,L=Math.hypot(dx,dy);
+    if(L>max){x=POND.x+dx/L*max;y=POND.y+dy/L*max;}
+    f.x=x;f.y=y;
+    if(fishes.every(g=>g===f||g.state!=='pond'||!overlaps(f,g,5)))return;
+  }
+  placePondFish(f,true); // 固定魚を動かさず一番空いた場所へ
 }
 function deposit(p,f,bucketIdx){
   DBG.deposit++;
+  FPEvents.emit('deposit',{player:p.i,kind:f.kind,bucket:bucketIdx});
   const near={x:f.x,y:f.y};
   findBucketSpot(f,bucketIdx,near);
   f.slot=bucketFish(bucketIdx).length-1;
   sDeposit(f.kind,p.i);
   if(p.i===bucketIdx){
     p.mustCatch=false;
-    if(p.i===0)toast(`${EMOJI[f.kind]} ${KINDS[f.kind].name} +${KINDS[f.kind].pts}点`,900);
+    if(isMeSeat(p.i))toast(`${EMOJI[f.kind]} ${KINDS[f.kind].name} +${KINDS[f.kind].pts}点`,900);
   }
-  if(p.i!==0)p.ai.t=0.7+Math.random()*0.7;
+  pushEvent('deposit',p.i,bucketIdx,f.kind);
+  if(!p.human)p.ai.t=0.7+Math.random()*0.7;
   const bf=bucketFish(bucketIdx);
   if(bf.filter(x=>x.kind==='black').length>=2){
     DBG.wipe++;
-    bf.forEach(x=>{x.state='pond';x.owner=-1;placePondFish(x);});
-    separatePond(40);
-    toast(bucketIdx===0?'💥 黒2匹！バケツ全滅！':`💥 ${NAMES[bucketIdx]}のバケツ全滅！`,2000);
+    [...bf].sort((a,b)=>KINDS[b.kind].len-KINDS[a.kind].len)
+      .forEach(x=>{x.state='pond';x.owner=-1;placePondFish(x,true);});
+    FPEvents.emit('wipe',{bucket:bucketIdx});
+    pushEvent('wipe',bucketIdx,-1,null);
+    toast(isMeSeat(bucketIdx)?'💥 黒2匹！バケツ全滅！':`💥 ${nameOf(bucketIdx)}のバケツ全滅！`,2000);
     sWipe(bucketIdx);
   }
+  sReachCheck(bucketIdx); // 全滅後・ボーナス時は無音(sReachCheck側で判定)
   updateHud();
-  if(bonusCheck(bucketIdx))endSet(`${NAMES[bucketIdx]}が条件達成！ボーナス50点`,bucketIdx);
+  if(bonusCheck(bucketIdx))endSet(`${nameOf(bucketIdx)}が条件達成！ボーナス50点`,bucketIdx);
 }
 function stepCarry(p,dt){
   for(const key of ['carry','carry2']){
     if(phase!=='play')return;
     const f=p[key];if(!f)continue;
     const d=KINDS[f.kind];
-    const stress=p.speed*1.02+p.swing*520+Math.min(p.accel,1400)*0.045;
     const limit=d.bond*f.bondMul;
-    if(stress>limit)f.bond-=dt*(stress-limit)/limit*1.55;
-    else f.bond=Math.min(1,f.bond+dt*0.35);
+    const slowLimit=150+d.bond*0.18; // これ以下でゆっくり運べば釣りにくい魚も外れない
+    const spd=p.speedSmooth||p.speed;
+    if(spd<=slowLimit&&p.swing<0.9){
+      f.bond=Math.min(1,f.bond+dt*0.5);
+    }else{
+      const stress=spd*1.02+p.swing*420+Math.min(p.accel,1400)*0.04;
+      if(stress>limit)f.bond-=dt*(stress-limit)/limit*1.55;
+      else f.bond=Math.min(1,f.bond+dt*0.35);
+    }
     // 頭を上にして磁石球の下にぶら下がる
     const side=key==='carry2'?30:0;
     const sway=Math.sin(elapsed*5+p.i*2)*Math.min(12,p.speed*0.025);
-    f.x=p.magnet.x+sway+side;
-    f.y=p.magnet.y+fishLen(f)*0.40+12;
-    f.ang=-Math.PI/2+clamp((p.magnet.x-p.anchor.x)/lineLen,-1,1)*0.35+Math.sin(elapsed*4.5)*0.05;
+    const g=p.grav,tx2=g.y,ty2=-g.x,drop=fishLen(f)*0.40+12;
+    f.x=p.magnet.x+g.x*drop+tx2*(sway+side);
+    f.y=p.magnet.y+g.y*drop+ty2*(sway+side);
+    const sideRel=((p.magnet.x-p.anchor.x)*tx2+(p.magnet.y-p.anchor.y)*ty2)/p.lineLen;
+    f.ang=Math.atan2(-g.y,-g.x)+clamp(sideRel,-1,1)*0.35+Math.sin(elapsed*4.5)*0.05;
+    if(isMeSeat(p.i)&&f.bond<0.35)sStress(f.bond);
     if(f.bond<=0){
       p[key]=null;dropFish(p,f,'detach');
       if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
@@ -587,11 +1409,12 @@ function stepCarry(p,dt){
     }
     // 自バケツ投入は「上まで運んで下へ引っぱる」
     const overOwn=dist(p.magnet,p.bucket)<BUCKET_R+18;
+    if(p.human&&!overOwn){p.pull=0;
+      if(isMeSeat(p.i)){pointer.pull=0;pointer.pullStartY=null;}} // 範囲外に出たら引き直し
     let pullDeposit=false;
-    if(p.i===0){
-      pullDeposit=overOwn&&inputMode==='fish'&&pointer.down&&
-        (pointer.pull>34&&p.magnet.y>p.bucket.y-52);
-      if(overOwn&&inputMode==='fish'&&pointer.down&&pointer.pull<=34&&elapsed-(p.hintT||0)>2.4){
+    if(p.human){
+      pullDeposit=overOwn&&p.inputMode==='fish'&&p.inputDown&&p.pull>34;
+      if(isMeSeat(p.i)&&overOwn&&inputMode==='fish'&&pointer.down&&pointer.pull<=34&&elapsed-(p.hintT||0)>2.4){
         p.hintT=elapsed;toast('⬇ バケツの上で下へ引っぱって入れよう',1100);
       }
     }else{
@@ -599,7 +1422,7 @@ function stepCarry(p,dt){
       pullDeposit=overOwn&&p.magnet.y>p.bucket.y+8&&p.speed<560;
     }
     if(pullDeposit){
-      p[key]=null;pointer.pull=0;deposit(p,f,p.i);
+      p[key]=null;p.pull=0;if(isMeSeat(p.i))pointer.pull=0;deposit(p,f,p.i);
       if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
     }
   }
@@ -610,7 +1433,8 @@ function stepTangle(dt){
     if(pa.stun>0||pb.stun>0)continue;
     if(dist(pa.magnet,pb.magnet)<30){
       pa.stun=pb.stun=0.9;
-      if(a===0||b===0)toast('🌀 糸がからまった！',1000);
+      pushEvent('tangle',a,b,null,b);
+      if(isMeSeat(a)||isMeSeat(b))toast('🌀 糸がからまった！',1000);
       sTangle();
     }
   }
@@ -669,27 +1493,8 @@ function moveToward(p,tx,ty,maxSpeed,dt){
   p.target.x=m.x+dx/L*lead+(L<42?dx*0.65:0);
   p.target.y=m.y+dy/L*lead+(L<42?dy*0.65:0);
 }
-/* ---------- 魚の漂い（重ならない） ---------- */
-function stepFish(dt){
-  for(const f of fishes){
-    if(f.state!=='pond')continue;
-    f.wob+=dt*2.2;
-    f.ang+=Math.sin(f.wob*0.6)*dt*0.55;
-    const d=KINDS[f.kind];
-    for(const p of players){
-      const dx=f.x-p.magnet.x,dy=f.y-p.magnet.y,L=Math.hypot(dx,dy);
-      if(L<104&&d.stars>=4){
-        const flee=(104-L)/104*d.stars*6;
-        f.x+=dx/(L||1)*flee*dt;f.y+=dy/(L||1)*flee*dt;
-      }
-    }
-    f.x+=Math.cos(f.ang)*d.speed*dt;
-    f.y+=Math.sin(f.ang)*d.speed*dt;
-    const dx=f.x-POND.x,dy=f.y-POND.y,L=Math.hypot(dx,dy),max=POND.r-48;
-    if(L>max){f.x=POND.x+dx/L*max;f.y=POND.y+dy/L*max;f.ang=Math.atan2(-dy,-dx)+(Math.random()-0.5)*0.7;}
-  }
-  separatePond(6);
-}
+/* ---------- 池魚はシャッフル後固定（泳がない・逃げない） ---------- */
+function stepFish(dt){ /* 固定配置のため何もしない。配置は resetFish/placePondNear のみ */ }
 /* ---------- 描画：原作ボード ---------- */
 function roundRect(x,y,w,h,r){
   ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
@@ -789,6 +1594,14 @@ function drawFish(f){
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(f.x-26,f.y-L*0.62-14,52,7);
     ctx.fillStyle=f.bond>0.45?'#ffd94d':'#ff5040';ctx.fillRect(f.x-25,f.y-L*0.62-13,50*f.bond,5);
   }
+  const me0=players[0];
+  if(me0&&me0.biteFish===f&&me0.bite>0&&f.state!=='carry'){
+    const dot=metalDot(f);
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(dot.x,dot.y,17,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#ffd94d';
+    ctx.beginPath();ctx.arc(dot.x,dot.y,17,-Math.PI/2,-Math.PI/2+Math.PI*2*me0.bite);ctx.stroke();
+  }
   if(dragFish===f){
     ctx.strokeStyle='#ffd94d';ctx.lineWidth=4;ctx.setLineDash([8,6]);
     ctx.beginPath();ctx.arc(f.x,f.y,L*0.56,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -799,9 +1612,14 @@ function drawRodAndMagnet(p){
   // 竿：自分の隅方向から竿先へ（魚より下に描くため別パスで先に呼ぶ）
   const corner=p.bucket;
   const dx=a.x-corner.x,dy=a.y-corner.y,L=Math.hypot(dx,dy)||1;
-  const bx=a.x-dx/L*150,by=a.y-dy/L*150;
-  ctx.strokeStyle='#5f2718';ctx.lineCap='round';
-  ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(a.x,a.y);ctx.stroke();
+  /* 自分の竿は自席の隅から竿先まで一本（最上魚に届く長さが見える）。CPUは短い竿 */
+  const rodLen=p.i===0?L:Math.min(150,L);
+  const bx=a.x-dx/L*rodLen,by=a.y-dy/L*rodLen;
+  ctx.strokeStyle='rgba(95,39,24,.88)';ctx.lineCap='round';
+  ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.lineTo(bx+dx/L*rodLen*0.55,by+dy/L*rodLen*0.55);ctx.stroke();
+  ctx.lineWidth=5;ctx.beginPath();
+  ctx.moveTo(bx+dx/L*rodLen*0.55,by+dy/L*rodLen*0.55);ctx.lineTo(a.x,a.y);ctx.stroke();
   ctx.strokeStyle='rgba(255,200,160,.35)';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(bx,by-2);ctx.lineTo(a.x,a.y-2);ctx.stroke();
   // 糸
@@ -817,7 +1635,7 @@ function drawRodAndMagnet(p){
 }
 function drawMagnetBall(p){
   const m=p.magnet;
-  const raised=p.i===0?!leverDown:!!p.carry;
+  const raised=p.z>0.5;
   ctx.fillStyle='rgba(70,50,20,.28)';
   ctx.beginPath();ctx.ellipse(m.x+(raised?10:3),m.y+(raised?24:15),raised?19:14,raised?7:5,0,0,Math.PI*2);ctx.fill();
   if(!raised){ctx.strokeStyle='rgba(90,160,180,.55)';ctx.lineWidth=2;
@@ -826,7 +1644,7 @@ function drawMagnetBall(p){
   ctx.beginPath();ctx.arc(m.x,m.y-16,3.5,0,Math.PI*2);ctx.stroke();
   const g=ctx.createRadialGradient(m.x-6,m.y-7,2,m.x,m.y,16);
   g.addColorStop(0,'#ebc98f');g.addColorStop(0.55,'#c79a5e');g.addColorStop(1,'#9a6b38');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,raised?17:14,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,14+3*p.z,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=PCOLORS[p.i];ctx.lineWidth=3;ctx.stroke();
   ctx.strokeStyle='rgba(120,80,40,.4)';ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(m.x-2,m.y+1,9,0.4,2.4);ctx.stroke();
@@ -850,10 +1668,11 @@ function loop(t){
 }
 function step(dt){
   elapsed+=dt;
+  if(online&&NET&&!NET.isHost){guestStep(dt);return;}
   if(phase==='play'){
-    timeLeft-=dt;
+    timeLeft-=dt;sTickCheck();
     if(timeLeft<=0){timeLeft=0;endSet('時間切れ！',-1);return;}
-    for(let i=1;i<4;i++)cpuThink(players[i],dt);
+    for(let i=0;i<4;i++)if(!players[i].human)cpuThink(players[i],dt);
     for(const p of players){
       stepMagnet(p,dt);tryAttach(p,dt);stepCarry(p,dt);
       if(phase!=='play')return;
@@ -864,80 +1683,235 @@ function step(dt){
     stepFish(dt);
     players.forEach(p=>stepMagnet(p,dt));
   }
+  if(online&&NET&&NET.isHost&&onlineStarted){
+    snapAcc+=dt;
+    const interval=phase==='play'?0.066:0.5;
+    if(snapAcc>=interval){snapAcc=0;sendSnapshotNow();}
+  }
 }
-/* ---------- 音（WebAudio生成） ---------- */
-let AC=null,master=null,soundOn=true,bgmTimer=null,bgmStep=0;
+/* ---------- 音（WebAudio生成・音楽班 2026-12-19） ----------
+   木の釣り堀: カリンバ風爪弾き＋木魚＋柔らかい低音。鋭い波形（square/sawtooth生）は使わない。
+   BGMは lookahead スケジューラで小節単位にレイヤーを足し引きする。 */
+let AC=null,master=null,bgmBus=null,seBus=null,noiseBuf=null,audioUnlocked=false;
+let soundOn=true;try{soundOn=localStorage.getItem('fp-sound')!=='0';}catch(e){}
+let bgmTimer=null,bgmStep=0,bgmNextT=0,bgmMode=null,bgmLevel=0,bgmFadeTimer=null;
+const seLast={},KIND_NOTE={black:57,white:72,blue:74,yellow:76,red:79,nushi:84}; // 魚の価値＝音程
+const mf=m=>440*Math.pow(2,(m-69)/12);
 function audioInit(){
+  if(!soundOn)return;
   try{
     if(!AC){
       AC=new (window.AudioContext||window.webkitAudioContext)();
-      master=AC.createGain(); master.gain.value=soundOn?0.5:0;
-      const comp=AC.createDynamicsCompressor();
-      comp.threshold.value=-18;comp.ratio.value=8;comp.attack.value=0.004;comp.release.value=0.18;
+      master=AC.createGain();master.gain.value=0.42;
+      const comp=AC.createDynamicsCompressor(); // 最終段のリミッタ代わり
+      comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=12;
+      comp.attack.value=0.003;comp.release.value=0.22;
       master.connect(comp);comp.connect(AC.destination);
+      bgmBus=AC.createGain();bgmBus.gain.value=0.55;bgmBus.connect(master);
+      seBus=AC.createGain();seBus.gain.value=0.9;seBus.connect(master);
+      noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+      const d=noiseBuf.getChannelData(0);let last=0;
+      for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.2;} // ピンク寄り＝耳に柔らかい
     }
-    // iOSの suspended / interrupted どちらからも復帰を試みる
+    audioUnlocked=true;
     if(AC.state!=='running'){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{});}
   }catch(e){}
 }
+function panNode(pan,bus){
+  if(!pan||!AC.createStereoPanner)return bus;
+  const p=AC.createStereoPanner();p.pan.value=Math.max(-0.6,Math.min(0.6,pan));p.connect(bus);return p;
+}
+const seatPan=i=>{try{const b=online?canonicalToDisplay(BUCKETS[i].x,BUCKETS[i].y):BUCKETS[i];return (b.x-450)/450*0.55;}catch(e){return 0;}};
+const sndVol=i=>isMeSeat(i)?1:0.42; // CPU/他人は-8dB程度。主役は自分の音
+function tone(midi,dur,o={}){
+  if(!AC||!soundOn||AC.state!=='running')return;
+  const t=o.at||AC.currentTime+(o.when||0),osc=AC.createOscillator(),g=AC.createGain();
+  osc.type=o.type||'triangle';osc.frequency.setValueAtTime(mf(midi),t);
+  if(o.slideTo)osc.frequency.exponentialRampToValueAtTime(mf(o.slideTo),t+dur);
+  const vol=o.vol??0.15,atk=o.atk??0.006;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol,0.0002),t+atk); // 立ち上がりでクリックを出さない
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  let head=osc;
+  if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;osc.connect(f);head=f;}
+  head.connect(g);g.connect(panNode(o.pan||0,o.bus||seBus));
+  osc.start(t);osc.stop(t+dur+0.05);
+}
+function noiseHit(dur,o={}){
+  if(!AC||!soundOn||AC.state!=='running'||!noiseBuf)return;
+  const t=o.at||AC.currentTime+(o.when||0),src=AC.createBufferSource();src.buffer=noiseBuf;
+  src.loop=true;src.playbackRate.value=o.rate||1;
+  const f=AC.createBiquadFilter();f.type=o.ftype||'bandpass';
+  f.frequency.setValueAtTime(o.freq||900,t);f.Q.value=o.q??0.8;
+  if(o.sweepTo)f.frequency.exponentialRampToValueAtTime(o.sweepTo,t+dur);
+  const g=AC.createGain(),vol=o.vol??0.08;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol,0.0002),t+(o.atk??0.008));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(panNode(o.pan||0,o.bus||seBus));
+  src.start(t,Math.random()*0.5);src.stop(t+dur+0.05);
+}
+function cool(key,ms){const n=performance.now();if(seLast[key]&&n-seLast[key]<ms)return false;seLast[key]=n;return true;}
+function duckBgm(sec=0.28){ // 決定的SEの間だけBGMを少し引く
+  if(!AC||!bgmBus||!bgmMode)return;const t=AC.currentTime;
+  bgmBus.gain.cancelScheduledValues(t);
+  bgmBus.gain.setTargetAtTime(0.34,t,0.03);
+  bgmBus.gain.setTargetAtTime(0.55,t+sec,0.12);
+}
+const pluck=(midi,vol,when=0,pan=0,bus)=>{ // カリンバ風: 基音＋弱い倍音、3.2kHzで丸める
+  tone(midi,0.42,{type:'triangle',vol,when,pan,bus,lp:3200});
+  tone(midi+12,0.18,{type:'sine',vol:vol*0.22,when,pan,bus,lp:3200});
+};
+const woodTok=(vol,when=0,pan=0,midi=76)=>{ // 木魚/バケツの「コツン」
+  tone(midi,0.09,{type:'sine',vol,when,pan,slideTo:midi-7,atk:0.003});
+  noiseHit(0.05,{vol:vol*0.35,when,pan,freq:1600,q:1.4});
+};
+const plop=(vol,when=0,pan=0)=>{ // 水の「ぽちゃん」: 音程が落ちるしずく
+  tone(88,0.16,{type:'sine',vol,when,pan,slideTo:76,atk:0.004});
+  noiseHit(0.14,{vol:vol*0.5,when,pan,freq:700,sweepTo:320,ftype:'lowpass'});
+};
+/* --- SE: 釣り --- */
+const sLine=()=>{if(cool('line',120))noiseHit(0.14,{vol:0.035,freq:1400,sweepTo:700,q:0.7});}; // 糸を垂らす風切り
+const sSwing=()=>{if(cool('swing',300))noiseHit(0.16,{vol:0.028,freq:1100,sweepTo:1800,q:0.6});};
+const sLever=down=>{woodTok(0.10,0,0,down?72:79);woodTok(0.07,0.055,0,down?67:84);}; // 下げ/上げを音程で区別
+const sNibble=k=>{if(cool('nibble',220))tone((KIND_NOTE[k]||72)-12,0.07,{vol:0.05,type:'sine',lp:2400});}; // 食いつき前「コッ」
+function sAttach(k,i=0,wasBucket=false,from=-1){
+  const v=sndVol(i),pan=seatPan(i),n=KIND_NOTE[k]||72;
+  noiseHit(0.05,{vol:0.10*v,pan,freq:1900,q:2.2});            // 磁石の「カチッ」
+  tone(57,0.10,{type:'sine',vol:0.10*v,pan,slideTo:52});      // 吸着の重み
+  if(k==='black'){woodTok(0.13*v,0.02,pan,60);return;}         // 黒は鈍く低く＝危険信号
+  pluck(n,0.16*v,0.02,pan);                                    // 価値が高いほど高い音
+  if(k==='nushi')[72,76,79,84].forEach((m,j)=>pluck(m,0.13,0.05+j*0.07,pan));
+  if(wasBucket&&isMeSeat(i)){duckBgm();pluck(76,0.12,0.13,pan);pluck(81,0.14,0.22,pan);}       // 横取り成功: いたずらな上昇
+  else if(wasBucket&&isMeSeat(from)){duckBgm(0.4);pluck(76,0.13,0.10,pan);pluck(71,0.13,0.24,pan);} // 横取りされた: 下降で気づく
+}
+const sStress=bond=>{if(cool('stress',650))tone(84+(1-bond)*7,0.06,{vol:0.045,type:'sine',lp:2600});}; // 外れそうな軋み（自分のみ呼ぶ）
+const sSplash=(i=0)=>{const v=sndVol(i);plop(0.13*v,0,seatPan(i));noiseHit(0.22,{vol:0.05*v,pan:seatPan(i),freq:600,ftype:'lowpass'});};
+function sDeposit(k,i=0){
+  const v=sndVol(i),pan=seatPan(i);
+  woodTok(0.16*v,0,pan,69);plop(0.10*v,0.03,pan);              // バケツ木の音＋水
+  if(k!=='black')pluck((KIND_NOTE[k]||72)-5,0.11*v,0.07,pan);  // 入った魚の音（着地で少し低く）
+}
+const sReach=()=>{if(cool('reach',800))[72,76,79].forEach((m,j)=>pluck(m,0.11,j*0.08));}; // あと1匹でボーナス
+function sReachCheck(i){ // deposit()から1行で呼ぶ。ボーナス達成時は鳴らさない（sBonusが鳴る）
+  try{const kinds=bucketFish(i).map(f=>f.kind==='nushi'?'white':f.kind),c={};
+    kinds.forEach(k=>c[k]=(c[k]||0)+1);
+    const mx=Math.max(0,...Object.values(c)),types=new Set(kinds).size;
+    if(mx>=4||types>=5)return;
+    if(mx===3||types===4){if(isMeSeat(i))sReach();else if(cool('reachCpu',1500))pluck(79,0.06,0,seatPan(i));}
+  }catch(e){}
+}
+const sGuard=on=>{woodTok(0.12,0,0,on?67:74);if(on)woodTok(0.09,0.07,0,72);};
+const sBlocked=()=>{if(cool('blocked',500))woodTok(0.11,0,0,60);}; // 見張り/黒に阻まれた鈍い音
+const sArrange=()=>{if(cool('arrange',160))noiseHit(0.09,{vol:0.03,freq:800,ftype:'lowpass'});};
+const sTangle=()=>{if(!cool('tangle',600))return;pluck(69,0.11);pluck(70,0.09,0.06);noiseHit(0.18,{vol:0.04,freq:900,sweepTo:500});}; // 糸の不協和（半音）
+function sWipe(i=0){ // 黒2匹全滅: 水が抜ける＋木琴の下降。sawtoothの警報音は使わない
+  const v=isMeSeat(i)?1:0.6,pan=seatPan(i);duckBgm(0.7);
+  noiseHit(0.65,{vol:0.13*v,pan,freq:1100,sweepTo:180,ftype:'lowpass',atk:0.02});
+  [72,69,65,60].forEach((m,j)=>woodTok(0.12*v,0.08+j*0.11,pan,m));
+}
+const sCount=n=>pluck(n===0?84:72,0.13); // 残り3・2・1（0=終了）
+let lastCountSec=-1;
+function sTickCheck(){const sec=Math.ceil(timeLeft); // step()から毎フレーム呼ぶ
+  if(sec>=1&&sec<=3&&sec!==lastCountSec){lastCountSec=sec;sCount(sec);}
+  if(sec>3)lastCountSec=-1;}
+const sUi=()=>woodTok(0.07,0,0,79);
+/* --- SE: 終了系（BGMテーマの再現） --- */
+const sFanfare=()=>[72,76,79,84,79,84].forEach((m,j)=>pluck(m,0.16,0.15+j*0.13)); // 勝利
+const sEnd=()=>[76,72,69,72].forEach((m,j)=>pluck(m,0.12,0.15+j*0.16));             // 敗北でも穏やかに
+function sBonus(mine=true){ // ボーナス達成は通常勝利より一段大きく
+  [72,76,79,84,88,84].forEach((m,j)=>pluck(m,mine?0.17:0.11,0.12+j*0.11));
+  if(mine)[60,64,67].forEach(m=>tone(m,0.9,{type:'sine',vol:0.05,when:0.62,lp:1600}));
+  noiseHit(0.5,{vol:mine?0.05:0.03,when:0.35,freq:900,sweepTo:1600,q:0.5}); // 水しぶきの歓声代わり
+}
+/* --- BGM: 8小節ループ（C-Am-F-G ×2）、レイヤーで展開 --- */
+const CHORDS=[{root:48,tones:[60,64,67]},{root:45,tones:[57,60,64]},
+              {root:41,tones:[53,57,60]},{root:43,tones:[55,59,62]}];
+const MEL=[ // 8分音符×64。null=休符。モチーフ→応答→高揚→回帰
+  76,null,79,null,81,79,76,null, 74,null,76,null,72,null,null,null,
+  77,null,81,null,79,76,74,null, 79,null,74,null,71,null,null,null,
+  76,null,79,null,81,79,84,null, 81,null,79,null,76,null,74,null,
+  77,76,74,72,74,null,71,null,   72,null,null,null,null,null,null,null];
+function bgmIntensity(){ // 小節頭でのみ判定＝急に変わらない
+  if(bgmMode!=='play')return 0;
+  let reach=false;
+  try{for(let i=0;i<4;i++){const bf=bucketFish(i),kinds=bf.map(f=>f.kind==='nushi'?'white':f.kind),c={};
+    kinds.forEach(k=>c[k]=(c[k]||0)+1);
+    if(Object.values(c).some(n=>n>=3)||new Set(kinds).size>=4)reach=true;}}catch(e){}
+  const carryHigh=players[mySeat]&&players[mySeat].carry&&['red','nushi'].includes(players[mySeat].carry.kind);
+  if(timeLeft<=15||reach)return 2;
+  if(timeLeft<=45||carryHigh)return 1;
+  return 0;
+}
+function scheduleStep(step,at){
+  const bar=Math.floor(step/8)%8,ch=CHORDS[bar%4],inBar=step%8,title=bgmMode==='title';
+  if(inBar===0)bgmLevel=bgmIntensity();
+  const mel=MEL[step%64];
+  if(mel&&(!title||inBar%2===0)) // タイトルは同じ旋律を疎らに＝選択画面からテーマが耳に残る
+    tone(mel,0.5,{type:'triangle',vol:title?0.075:0.085,at,bus:bgmBus,lp:3000});
+  if(inBar===0||inBar===4) // 低音: 小節に2回、柔らかいサイン
+    tone(ch.root,1.1,{type:'sine',vol:title?0.10:0.13,at,bus:bgmBus,lp:700});
+  if(!title&&bgmLevel>=1){
+    if(inBar===2||inBar===6)tone(ch.tones[1]+12,0.5,{type:'sine',vol:0.045,at,bus:bgmBus,lp:2200}); // ハモリ
+    if(inBar%2===0)noiseHit(0.05,{vol:0.016,at,bus:bgmBus,freq:1500,q:1.6}); // 木魚の拍
+  }
+  if(!title&&bgmLevel>=2){
+    if(inBar%2===1)tone(ch.root+7,0.4,{type:'sine',vol:0.08,at,bus:bgmBus,lp:700}); // 低音が歩き出す
+    noiseHit(0.07,{vol:0.011,at,bus:bgmBus,freq:3400,q:0.7,atk:0.02}); // 水面のさざ波シェイカー（低音量・帯域制限）
+  }
+  if(title&&step%32===24)tone(88,0.16,{type:'sine',vol:0.03,at,bus:bgmBus,slideTo:76}); // たまにしずく
+}
+function bgmStart(mode){
+  if(!AC||!soundOn)return;
+  const m=mode||(phase==='play'?'play':'title');
+  if(bgmTimer&&bgmMode===m)return;
+  bgmStop(0.08);bgmMode=m;bgmStep=0;bgmLevel=0;
+  clearTimeout(bgmFadeTimer);
+  bgmBus.gain.cancelScheduledValues(AC.currentTime);
+  bgmBus.gain.setTargetAtTime(0.55,AC.currentTime,0.08);
+  bgmNextT=AC.currentTime+0.06;
+  const stepDur=m==='title'?0.36:0.27; // ♩≈83 / ♩≈111。テンポは変えずレイヤーで熱くする
+  bgmTimer=setInterval(()=>{ // lookahead: setIntervalの揺れを音に出さない
+    if(!soundOn||AC.state!=='running')return;
+    if(bgmNextT<AC.currentTime-0.2)bgmNextT=AC.currentTime+0.06; // 中断復帰時の過去分バースト防止
+    while(bgmNextT<AC.currentTime+0.14){scheduleStep(bgmStep,bgmNextT);bgmStep++;bgmNextT+=stepDur;}
+  },30);
+}
+function bgmStop(fade=0.3){
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+  bgmMode=null;
+  if(AC&&bgmBus){bgmBus.gain.cancelScheduledValues(AC.currentTime);
+    bgmBus.gain.setTargetAtTime(0.0001,AC.currentTime,Math.max(fade/3,0.02));}
+}
+function resumeAfterHidden(){
+  if(soundOn&&audioUnlocked){audioInit();
+    if(phase!=='setend')bgmStart(phase==='play'?'play':'title');}
+  if(phase==='play')wakeLockOn(); // 復帰時に画面ロック（消灯防止）も取り直す
+}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){bgmStop();if(AC&&AC.state==='running')AC.suspend();}
-  else if(soundOn&&phase==='play'){audioInit();bgmStart();}
+  if(document.hidden){bgmStop(0.08);if(AC&&AC.state==='running')AC.suspend();wakeLock=null;}
+  else resumeAfterHidden();
 });
-addEventListener('pagehide',()=>bgmStop());
-function tone(freq,dur,type='sine',vol=0.18,when=0,slideTo=null){
-  if(!AC||!soundOn||AC.state!=='running')return;
-  const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
-  o.type=type;o.frequency.setValueAtTime(freq,t);
-  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
-}
-function noise(dur,vol=0.12,freq=900){
-  if(!AC||!soundOn||AC.state!=='running')return;
-  const n=AC.sampleRate*dur,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-  const src=AC.createBufferSource();src.buffer=buf;
-  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
-  const g=AC.createGain();g.gain.value=vol;
-  src.connect(f);f.connect(g);g.connect(master);src.start();
-}
-const sndVol=i=>i===0?1:0.42;
-const sAttach=(k,i=0)=>{const v=sndVol(i);tone(k==='nushi'?1320:880,0.12,'triangle',0.2*v,0,1560);noise(0.08,0.05*v,2400);};
-const sDeposit=(k,i=0)=>{const v=sndVol(i);tone(660,0.12,'triangle',0.2*v);tone(990,0.18,'triangle',0.2*v,0.09);noise(0.15,0.08*v,1200);};
-const sSplash=(i=0)=>noise(0.25,0.14*sndVol(i),700);
-const sWipe=(i=0)=>{const v=i===0?1:0.65;tone(300,0.5,'sawtooth',0.12*v,0,80);noise(0.5,0.16*v,500);};
-const sLine=()=>tone(1180,0.07,'triangle',0.08,0,880);
-const sSwing=()=>noise(0.16,0.035,1500);
-const sBlocked=()=>tone(190,0.12,'triangle',0.13,0,150);
-const sArrange=()=>noise(0.10,0.045,900);
-const sTangle=()=>tone(220,0.2,'square',0.07,0,180);
-const sFanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.32,'triangle',0.22,i*0.13));
-const sEnd=()=>[784,659,523].forEach((f,i)=>tone(f,0.3,'triangle',0.18,i*0.15));
-// のんびり釣り堀BGM（ペンタトニックの爪弾き＋低音）
-const MEL=[523,587,659,784,659,587,523,440,523,587,659,880,784,659,587,523];
-const BASS=[131,98,110,98];
-function bgmStart(){
-  if(!AC||bgmTimer)return;
-  bgmTimer=setInterval(()=>{
-    if(!soundOn||phase!=='play')return;
-    tone(MEL[bgmStep%16],0.34,'triangle',0.07);
-    if(bgmStep%4===0)tone(BASS[(bgmStep/4)%4],0.9,'sine',0.11);
-    if(bgmStep%8===6)noise(0.2,0.015,600);
-    bgmStep++;
-  },330);
-}
-function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+addEventListener('pagehide',()=>{bgmStop(0.05);if(AC&&AC.state==='running')AC.suspend();wakeLock=null;});
+addEventListener('pageshow',resumeAfterHidden);
+document.addEventListener('pointerdown',e=>{ // 最初のタップで選択画面BGM解禁＋中断(interrupted)からの復帰
+  if(!soundOn||e.target.closest('#soundBtn'))return;
+  audioInit();
+  if(phase==='title')bgmStart('title');
+  else if(phase==='play'&&!bgmTimer)bgmStart('play');
+},{passive:true});
+$('soundBtn').textContent=soundOn?'🔊':'🔇';
+$('soundBtn').setAttribute('aria-label','音のオン・オフ');
 $('soundBtn').onclick=()=>{
-  soundOn=!soundOn; $('soundBtn').textContent=soundOn?'🔊':'🔇';
-  if(AC&&master)master.gain.setTargetAtTime(soundOn?0.5:0,AC.currentTime,0.02);
-  if(soundOn){audioInit();if(phase==='play')bgmStart();}
+  soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';
+  try{localStorage.setItem('fp-sound',soundOn?'1':'0');}catch(e){}
+  if(!soundOn){bgmStop(0.12);if(AC&&master)master.gain.setTargetAtTime(0.0001,AC.currentTime,0.03);}
+  else{audioInit();if(master)master.gain.setTargetAtTime(0.42,AC.currentTime,0.03);
+    if(phase!=='setend')bgmStart(phase==='play'?'play':'title');sUi();}
 };
 
 /* ---------- 遊んだ人数（共有カウンタ） ---------- */
 (function(){
-  const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co';
-  const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
   const KEY=SB_KEY;
   fetch(SB_URL+'/rest/v1/rpc/app_hit',{method:'POST',
     headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
@@ -946,6 +1920,476 @@ $('soundBtn').onclick=()=>{
     .catch(()=>{});
 })();
 
+/* ---------- オンライン統合（2026-12-19） ----------
+   正規座標でシミュレーション（ホスト権威）。描画/HUDは swapToDisplay() で
+   「自分=players[0]・左下/右下」へ回転して既存コードをそのまま使う。
+   入力は表示→正規へ逆回転。空席は human=false で既存 cpuThink が担当。 */
+function viewQ(){return FishingOnline.viewQuarters(mySeat,seatChoice);}
+function canonicalToDisplay(x,y){return online?FishingOnline.rotatePoint(x,y,viewQ()):{x,y};}
+function displayToCanonical(x,y){return online?FishingOnline.inputToCanonical(x,y,viewQ()):{x,y};}
+function displayVecToCanonical(vx,vy){
+  if(!online)return{x:vx,y:vy};
+  const a=displayToCanonical(450+vx,450+vy);return{x:a.x-450,y:a.y-450};
+}
+function canonicalVecToDisplay(vx,vy){
+  if(!online)return{x:vx,y:vy};
+  const a=canonicalToDisplay(450+vx,450+vy);return{x:a.x-450,y:a.y-450};
+}
+/* 正規状態→表示状態へ globals を差し替え、復元関数を返す */
+function swapToDisplay(){
+  const state={fishes:fishes.map(f=>({kind:f.kind,x:f.x,y:f.y,ang:f.ang,state:f.state,owner:f.owner,bond:f.bond})),
+    players:players.map(p=>({anchor:p.anchor,magnet:p.magnet,guarding:p.guarding,mustCatch:p.mustCatch,
+      carryIdx:p.carry?fishes.indexOf(p.carry):-1,carry2Idx:p.carry2?fishes.indexOf(p.carry2):-1,
+      score:p.score,total:p.total,stun:p.stun,z:p.z,bite:p.bite,
+      biteFishIdx:p.biteFish?fishes.indexOf(p.biteFish):-1}))};
+  const disp=FishingOnline.toDisplayState(state,mySeat,seatChoice);
+  disp.players.forEach((dp,i)=>{
+    const src=state.players[(mySeat+i)%4];
+    dp.z=src.z;dp.stun=src.stun;dp.bite=src.bite;
+    dp.biteFish=src.biteFishIdx>=0?disp.fishes[src.biteFishIdx]:null;
+    dp.magnet.px=dp.magnet.x;dp.magnet.py=dp.magnet.y;
+  });
+  const saved={players,fishes,BUCKETS,NAMES,dragFish};
+  players=disp.players;fishes=disp.fishes;
+  BUCKETS=disp.players.map(dp=>dp.bucket);
+  NAMES=displayNamesArr();
+  if(dragFish){const idx=saved.fishes.indexOf(dragFish);dragFish=idx>=0?disp.fishes[idx]:null;}
+  return ()=>{players=saved.players;fishes=saved.fishes;BUCKETS=saved.BUCKETS;NAMES=saved.NAMES;dragFish=saved.dragFish;};
+}
+const _drawCore=draw;
+draw=function(){
+  if(!online){_drawCore();return;}
+  const restore=swapToDisplay();
+  try{_drawCore();}finally{restore();}
+};
+
+function netStatus(t){$('netStatus').textContent=t||'';}
+function myNameInput(){
+  const n=FishingOnline.cleanName($('netName').value);
+  if(n)try{localStorage.setItem('fp-name',n);}catch(e){}
+  return n;
+}
+function openOnline(invite){
+  audioInit();
+  try{$('netName').value=localStorage.getItem('fp-name')||'';}catch(e){}
+  $('titleOv').classList.add('hidden');$('resultOv').classList.add('hidden');
+  $('onlineOv').classList.remove('hidden');
+  $('lobbyEntry').style.display='';$('lobbyRoom').style.display='none';
+  $('leaveRoomBtn').style.display='none';$('onlineBackBtn').style.display='';
+  if(invite){
+    $('roomCode').value=invite.room;
+    $('inviteInfo').textContent=(invite.host?invite.host+'さんの部屋 ':'部屋 ')+invite.room+' に招待されています';
+    netStatus('なまえを入れて「番号で入る」を押してね');
+  }else{$('inviteInfo').textContent='';netStatus('');}
+  bgmStart('title');
+}
+function cleanupOnline(){
+  if(NET){try{NET.leave(true);}catch(e){}NET=null;}
+  online=false;onlineStarted=false;mySeat=0;humanSeats=new Set([0]);rosterNames={};
+  remoteInput=[null,null,null,null];eventQueue=[];snapPrev=snapCur=null;predict=null;
+  rematchFlags=[false,false,false,false];localResult=null;phase='title';
+  applySeat();players=[0,1,2,3].map(newPlayer);resetFish();buildHud();updateHud();
+}
+function leaveOnline(msg){
+  const wasOnline=online;
+  if(NET&&wasOnline){try{NET.leave(false);}catch(e){}}
+  cleanupOnline();
+  $('onlineOv').classList.add('hidden');$('resultOv').classList.add('hidden');
+  $('titleOv').classList.remove('hidden');
+  if(msg)toast(msg,1800);
+  bgmStart('title');updateHud();
+}
+function makeRoom(){
+  return new FishingOnline.Room({url:SB_URL,key:SB_KEY,callbacks:{
+    onLobby:renderLobby,
+    onStart:onNetStart,
+    onSnapshot:onGuestSnapshot,
+    onInput:applyRemoteInput,
+    onRematch:flags=>{rematchFlags=flags;renderRematchInfo();},
+    onRematchReady:hostRematch,
+    onPeerGone:onPeerGone,
+    onPromoted:onPromoted,
+    onClosed:onNetClosed,
+    onStatus:netStatus,
+  }});
+}
+function beginOnline(){
+  online=true;onlineStarted=false;snapPrev=snapCur=null;guestSeenEv=new Set();
+  eventQueue=[];rematchFlags=[false,false,false,false];applySeat();
+}
+$('onlineBtn').onclick=()=>openOnline(null);
+$('onlineBackBtn').onclick=()=>{
+  $('onlineOv').classList.add('hidden');$('titleOv').classList.remove('hidden');
+};
+$('createRoomBtn').onclick=()=>{
+  audioInit();createRetries=0;
+  beginOnline();NET=makeRoom();
+  const code=NET.createRoom(myNameInput()||'ホスト',{mode,cpuLv,humans:4});
+  mySeat=NET.mySeat;humanSeats=new Set([mySeat]);
+  rosterNames={};rosterNames[mySeat]=NET.name;
+  $('lobbyEntry').style.display='none';$('lobbyRoom').style.display='';
+  $('leaveRoomBtn').style.display='';$('onlineBackBtn').style.display='none';
+  netStatus('相手を待っています…（2人から開始できます）');
+  renderLobby(NET.roster,NET.settings,true,mySeat);
+};
+$('joinRoomBtn').onclick=()=>{
+  audioInit();
+  const code=$('roomCode').value.trim();
+  if(!/^[1-9]\d{2}$/.test(code)){netStatus('3桁の番号を入れてね');return;}
+  beginOnline();NET=makeRoom();
+  if(!NET.joinRoom(code,myNameInput()||'ゲスト')){cleanupOnline();return;}
+  $('lobbyEntry').style.display='none';$('lobbyRoom').style.display='';
+  $('leaveRoomBtn').style.display='';$('onlineBackBtn').style.display='none';
+  $('lobbyCode').textContent=code;$('inviteLink').value='';
+  netStatus('部屋 '+code+' につないでいます…');
+};
+$('leaveRoomBtn').onclick=()=>leaveOnline('部屋を出ました');
+$('copyInviteBtn').onclick=async()=>{
+  const url=$('inviteLink').value;if(!url)return;
+  try{await navigator.clipboard.writeText(url);netStatus('招待リンクをコピーしました');}
+  catch(e){$('inviteLink').select();try{document.execCommand('copy');netStatus('招待リンクをコピーしました');}
+    catch(e2){netStatus('リンクを長押しでコピーしてね');}}
+};
+function renderLobby(roster,settings,isHost,seat){
+  if(!online||!NET)return;
+  if(seat!=null)mySeat=seat;
+  if(settings){mode=settings.mode||mode;cpuLv=settings.cpuLv!=null?settings.cpuLv:cpuLv;syncSettingChips();}
+  humanSeats=new Set(roster.map(r=>r.seat));
+  rosterNames={};roster.forEach(r=>rosterNames[r.seat]=r.name);
+  $('lobbyCode').textContent=NET.code||'---';
+  try{const hostEntry=roster.find(r=>r.instanceId===(NET.hostId||NET.instanceId));
+    $('inviteLink').value=NET.inviteUrl(hostEntry?hostEntry.name:NET.name);}catch(e){}
+  const list=$('rosterList');list.innerHTML='';
+  for(let seatIdx=0;seatIdx<4;seatIdx++){
+    const r=roster.find(x=>x.seat===seatIdx);
+    const d=document.createElement('div');
+    d.className='seatcard'+(r?'':' cpu');
+    const dispIdx=(seatIdx-mySeat+4)%4;
+    d.innerHTML=`<span class="dot" style="background:${PCOLORS[dispIdx]}"></span>`+
+      (r?(seatIdx===mySeat?'あなた（'+escapeHtml(r.name)+'）':escapeHtml(r.name))+'<br>'+(r.instanceId===(NET.hostId||'')||(isHost&&seatIdx===mySeat)?'ホスト':'参加中')
+        :nameOf(seatIdx)+'<br>空席CPU');
+    list.appendChild(d);
+  }
+  const startBtn=$('lobbyStartBtn');
+  startBtn.style.display=isHost?'':'none';
+  startBtn.disabled=roster.length<2;
+  document.querySelectorAll('#lobbyModeRow .chip,#lobbyCpuRow .chip')
+    .forEach(b=>b.disabled=!isHost);
+  if(!onlineStarted)
+    netStatus(isHost?(roster.length<2?'相手を待っています…（2人から開始できます）':'はじめられます！空席はCPUが入ります')
+                    :'ホストの開始を待っています…');
+  buildHud();updateHud();
+}
+function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('lobbyStartBtn').onclick=()=>{
+  if(!NET||!NET.isHost||NET.roster.length<2)return;
+  audioInit();hostStartGame();
+};
+function hostStartGame(){
+  onlineStarted=true;
+  $('onlineOv').classList.add('hidden');$('resultOv').classList.add('hidden');
+  buildHud();hostStartSnapSkip=true;startGame();hostStartSnapSkip=false;
+  NET.startGame(FishingOnline.encodeFishDefs(fishes)); // 開始通知の後に初回スナップショット
+  sendSnapshotNow();
+}
+function hostRematch(){
+  if(!NET||!NET.isHost)return;
+  NET.rotateSeatsForRematch(); // 席+1で両隣を入れ替え
+  mySeat=NET.mySeat;
+  humanSeats=new Set(NET.roster.map(r=>r.seat));
+  rosterNames={};NET.roster.forEach(r=>rosterNames[r.seat]=r.name);
+  rematchFlags=[false,false,false,false];
+  toast('再戦！席が回りました',1600);
+  hostStartGame();
+}
+function onNetStart(msg){
+  if(!NET||NET.isHost)return; // ホストは hostStartGame 済み
+  onlineStarted=true;
+  if(msg.roster){const me=msg.roster.find(r=>r.instanceId===NET.instanceId);
+    if(me)mySeat=me.seat;
+    humanSeats=new Set(msg.roster.map(r=>r.seat));
+    rosterNames={};msg.roster.forEach(r=>rosterNames[r.seat]=r.name);}
+  if(msg.settings){mode=msg.settings.mode||mode;cpuLv=msg.settings.cpuLv!=null?msg.settings.cpuLv:cpuLv;syncSettingChips();}
+  if(mode==='quick'){setSeconds=60;setTotal=1;}else{setSeconds=180;setTotal=3;}
+  setNo=1;timeLeft=setSeconds;phase='play';leverDown=true;localGuard=false;predict=null;
+  snapPrev=snapCur=null;guestSeenEv=new Set();shownResultKey='';
+  applySeat();players=[0,1,2,3].map(newPlayer);
+  resetFish();
+  if(Array.isArray(msg.fishDefs))msg.fishDefs.forEach((d,i)=>{
+    if(fishes[i]){fishes[i].kind=FishingOnline.KIND_KEYS[d[0]]||fishes[i].kind;fishes[i].bondMul=(d[1]||100)/100;}});
+  $('onlineOv').classList.add('hidden');$('resultOv').classList.add('hidden');$('titleOv').classList.add('hidden');
+  buildHud();updateLever();bgmStart('play');wakeLockOn();
+  toast('スタート！');updateHud();
+}
+function sendSnapshotNow(){
+  if(!NET||!NET.isHost)return;
+  NET.sendSnapshot({phase,setNo,setTotal,timeLeft,fishes,players,
+    events:eventQueue.slice(-40),result:localResult});
+}
+function collectLocalInput(downEdge){
+  const me=players[mySeat];
+  const anchorC=displayToCanonical(pointer.x,pointer.y);
+  const magnetC=displayToCanonical(pointer.x,pointer.y+lineLen);
+  const velC=displayVecToCanonical(pointer.vx,pointer.vy);
+  let arrange=null;
+  if(inputMode==='arrange'&&dragFish){
+    arrange={fish:fishes.indexOf(dragFish),x:Math.round(dragFish.x),y:Math.round(dragFish.y)};
+  }
+  return {x:anchorC.x,y:anchorC.y,mx:magnetC.x,my:magnetC.y,vx:velC.x,vy:velC.y,
+    down:pointer.down&&inputMode==='fish',downEdge:!!downEdge,
+    lever:leverDown,leverDeposit:pendingLeverDeposit,guard:localGuard,
+    pull:pointer.pull,lineLen,pref:seatChoice,arrange,seq:++inputSeq};
+}
+function sendLocalInput(downEdge){
+  if(!NET||NET.isHost)return;
+  NET.sendInput(collectLocalInput(downEdge));
+  pendingLeverDeposit=false;
+}
+function applyRemoteInput(seat,input){
+  remoteInput[seat]=input;
+  const p=players[seat];if(!p||phase!=='play')return;
+  p.human=true;p.lineLen=input.lineLen;p.leverDown=input.lever;p.grav=gravityForSeat(seat,input.pref);
+  p.inputDown=input.down;p.inputMode=input.down?'fish':p.inputMode;
+  if(!input.down)p.inputMode=null;
+  p.inputAnchor.x=input.x;p.inputAnchor.y=input.y;
+  p.inputVel.x=input.vx||0;p.inputVel.y=input.vy||0;
+  p.pull=input.pull||0;
+  if(input.guard&&!p.mustCatch&&!p.carry&&!p.carry2)p.guarding=true;
+  else if(!input.guard&&p.guarding){p.guarding=false;p.mustCatch=true;}
+  if(input.downEdge){
+    if(p.guarding){p.guarding=false;p.mustCatch=true;}
+    if(!p.carry&&!p.carry2&&input.mx!=null){
+      const jump=Math.hypot(input.mx-p.magnet.x,input.my-p.magnet.y);
+      p.anchor.x=input.x;p.anchor.y=input.y;p.anchorTarget.x=input.x;p.anchorTarget.y=input.y;
+      p.magnet.x=clamp(input.mx,18,W-18);p.magnet.y=clamp(input.my,18,H-18);
+      p.magnet.px=p.magnet.x;p.magnet.py=p.magnet.y;p.magnet.vx=p.magnet.vy=0;
+      p.attachCooldown=Math.max(p.attachCooldown,Math.min(0.9,0.16+jump/1100));
+    }
+  }
+  if(input.arrange){
+    const f=fishes[input.arrange.fish];
+    if(f&&f.state==='bucket'&&f.owner===seat&&!p.carry&&!p.carry2){
+      f.x=input.arrange.x;f.y=input.arrange.y;resolveBucket(seat,f);
+    }
+  }
+  if(input.leverDeposit&&input.lever&&p.carry&&dist(p.magnet,p.bucket)<BUCKET_R+18){
+    const f=p.carry;p.carry=null;deposit(p,f,p.i);
+    if(p.carry2){p.carry=p.carry2;p.carry2=null;}
+  }
+}
+/* ゲスト: スナップショット補間＋自分の磁石だけローカル予測 */
+function onGuestSnapshot(decoded){
+  snapPrev=snapCur;snapCur=decoded;snapCurAt=performance.now();
+  playGuestEvents(decoded.events||[]);
+  if(decoded.phase==='play')shownResultKey='';
+  if(decoded.phase==='play'&&phase!=='play'){
+    phase='play';
+    $('resultOv').classList.add('hidden');$('onlineOv').classList.add('hidden');
+    bgmStart('play');wakeLockOn();
+    if(decoded.setNo>1)toast('セット'+decoded.setNo+' スタート！');
+  }
+  if(decoded.phase==='setend'&&decoded.result){
+    const key=decoded.setNo+'-'+(decoded.result.final?'f':'s')+'-'+decoded.result.lines.map(l=>l.total).join(',');
+    if(key!==shownResultKey){shownResultKey=key;applySnapshotState(decoded,1);showGuestResult(decoded.result);}
+  }
+}
+function applySnapshotState(cur,alpha){
+  const prev=snapPrev&&snapPrev.fishes.length===cur.fishes.length?snapPrev:null;
+  const lerp=(a,b)=>a+(b-a)*alpha;
+  const lerpAng=(a,b)=>{let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return a+d*alpha;};
+  if(fishes.length!==cur.fishes.length)resetFish();
+  cur.fishes.forEach((sf,i)=>{
+    const f=fishes[i],pf=prev?prev.fishes[i]:sf;
+    f.kind=sf.kind;f.state=sf.state;f.owner=sf.owner;f.bond=sf.bond;
+    f.x=lerp(pf.x,sf.x);f.y=lerp(pf.y,sf.y);f.ang=lerpAng(pf.ang,sf.ang);
+  });
+  if(players.length!==4)players=[0,1,2,3].map(newPlayer);
+  cur.players.forEach((sp,i)=>{
+    const p=players[i],pp=prev?prev.players[i]:sp;
+    p.human=humanSeats.has(i);p.bucket=BUCKETS[i];
+    p.anchor.x=lerp(pp.anchor.x,sp.anchor.x);p.anchor.y=lerp(pp.anchor.y,sp.anchor.y);
+    p.magnet.x=lerp(pp.magnet.x,sp.magnet.x);p.magnet.y=lerp(pp.magnet.y,sp.magnet.y);
+    p.magnet.px=p.magnet.x;p.magnet.py=p.magnet.y;
+    p.guarding=sp.guarding;p.mustCatch=sp.mustCatch;p.stun=sp.stun;p.z=sp.z;
+    p.score=sp.score;p.total=sp.total;p.bite=sp.bite;
+    p.carry=sp.carryIdx>=0?fishes[sp.carryIdx]:null;
+    p.carry2=sp.carry2Idx>=0?fishes[sp.carry2Idx]:null;
+    p.biteFish=sp.biteFishIdx>=0?fishes[sp.biteFishIdx]:null;
+    p.lineLen=isMeSeat(i)?lineLen:(p.lineLen||132);
+  });
+  setNo=cur.setNo;setTotal=cur.setTotal||setTotal;
+}
+function guestStep(dt){
+  {const dec=Math.max(0,1-dt*9);pointer.vx*=dec;pointer.vy*=dec;} // 止めた指の速度を送り続けない
+  if(pointer.pull>0){const me0=players[mySeat];
+    const md=predict?predict.magnet:(me0?canonicalToDisplay(me0.magnet.x,me0.magnet.y):null);
+    if(md&&dist(md,SEATS[seatChoice])>=BUCKET_R+24){pointer.pull=0;pointer.pullStartY=null;}}
+  if(snapCur){
+    const age=(performance.now()-snapCurAt)/1000;
+    const alpha=clamp(age/0.066,0,1);
+    const dragKeep=(inputMode==='arrange'&&dragFish)?{x:dragFish.x,y:dragFish.y}:null;
+    applySnapshotState(snapCur,alpha);
+    if(dragKeep&&dragFish){dragFish.x=dragKeep.x;dragFish.y=dragKeep.y;} // 並べ替え中は指の位置を優先表示
+    phase=snapCur.phase;
+    timeLeft=snapCur.phase==='play'?Math.max(0,snapCur.timeLeft-age):snapCur.timeLeft;
+    if(phase==='play')sTickCheck();
+    // 自分の磁石だけ予測（判定はホストのみ）
+    if(phase==='play'&&inputMode==='fish'&&pointer.down){
+      if(!predict){
+        const me=players[mySeat],md=canonicalToDisplay(me.magnet.x,me.magnet.y);
+        predict={anchor:{x:pointer.x,y:pointer.y},
+          magnet:{x:md.x,y:md.y,px:md.x,py:md.y}};
+      }
+      stepPredict(dt);
+      const me=players[mySeat];
+      const mc=displayToCanonical(predict.magnet.x,predict.magnet.y);
+      const ac=displayToCanonical(predict.anchor.x,predict.anchor.y);
+      // スナップショット位置へ少しずつ寄せる。大きくずれたら即時補正
+      const err=Math.hypot(mc.x-me.magnet.x,mc.y-me.magnet.y);
+      if(err>140){ // 大きくずれたら予測をスナップショットへ寄せる(消さない:pull判定に使う)
+        const md=canonicalToDisplay(me.magnet.x,me.magnet.y);
+        predict.magnet.x+=(md.x-predict.magnet.x)*0.3;
+        predict.magnet.y+=(md.y-predict.magnet.y)*0.3;
+        predict.magnet.px=predict.magnet.x;predict.magnet.py=predict.magnet.y;
+        const mc2=displayToCanonical(predict.magnet.x,predict.magnet.y);
+        me.magnet.x=mc2.x;me.magnet.y=mc2.y;me.anchor.x=ac.x;me.anchor.y=ac.y;
+      }else{me.magnet.x=mc.x;me.magnet.y=mc.y;me.anchor.x=ac.x;me.anchor.y=ac.y;}
+    }else if(phase==='play'){
+      const me=players[mySeat];
+      if(me&&predict){ // 予測をスナップショットへなめらかに戻す
+        const md=canonicalToDisplay(me.magnet.x,me.magnet.y);
+        predict.magnet.x+=(md.x-predict.magnet.x)*Math.min(1,dt*10);
+        predict.magnet.y+=(md.y-predict.magnet.y)*Math.min(1,dt*10);
+      }
+    }
+    if(Math.floor(timeLeft*4)!==guestStep._lastHud){guestStep._lastHud=Math.floor(timeLeft*4);updateHud();}
+  }
+  if(phase==='play')sendLocalInput(false); // Room側で20Hzに間引く
+}
+function stepPredict(dt){
+  const m=predict.magnet;
+  const adx=pointer.x-predict.anchor.x,ady=pointer.y-predict.anchor.y,ad=Math.hypot(adx,ady);
+  const maxMove=1150*dt;
+  if(ad>maxMove){predict.anchor.x+=adx/ad*maxMove;predict.anchor.y+=ady/ad*maxMove;}
+  else{predict.anchor.x=pointer.x;predict.anchor.y=pointer.y;}
+  const sub=3,sdt=dt/sub;
+  for(let s=0;s<sub;s++){
+    const vx=(m.x-m.px)*0.992,vy=(m.y-m.py)*0.992;
+    m.px=m.x;m.py=m.y;m.x+=vx;m.y+=vy+2500*sdt*sdt;
+    for(let it=0;it<3;it++){
+      const dx=m.x-predict.anchor.x,dy=m.y-predict.anchor.y;
+      let ang=Math.atan2(dx,dy);ang=clamp(ang,-0.95,0.95);
+      m.x=predict.anchor.x+Math.sin(ang)*lineLen;
+      m.y=predict.anchor.y+Math.cos(ang)*lineLen;
+    }
+    m.x=clamp(m.x,18,W-18);m.y=clamp(m.y,18,H-18);
+  }
+}
+function playGuestEvents(events){
+  for(const ev of events){
+    if(guestSeenEv.has(ev.id))continue;
+    guestSeenEv.add(ev.id);
+    if(ev.type==='attach'||ev.type==='steal'){
+      sAttach(ev.kind,ev.seat,ev.type==='steal',ev.from);
+      if(ev.type==='steal'&&isMeSeat(ev.seat))toast('😏 '+nameOf(ev.from)+'から横取り！');
+      else if(ev.type==='steal'&&isMeSeat(ev.from))toast('😱 '+nameOf(ev.seat)+'に横取りされた！');
+    }else if(ev.type==='deposit'){sDeposit(ev.kind,ev.seat);sReachCheck(ev.from>=0?ev.from:ev.seat);
+      if(isMeSeat(ev.seat)){pointer.pull=0;pointer.pullStartY=null;}} // 連れた黒は引き直して入れる
+    else if(ev.type==='drop')sSplash(ev.seat);
+    else if(ev.type==='wipe'){sWipe(ev.seat);
+      toast(isMeSeat(ev.seat)?'💥 黒2匹！バケツ全滅！':'💥 '+nameOf(ev.seat)+'のバケツ全滅！',2000);}
+    else if(ev.type==='tangle'){if(isMeSeat(ev.seat)||isMeSeat(ev.seat2)){sTangle();toast('🌀 糸がからまった！',1000);}}
+  }
+  if(guestSeenEv.size>300)guestSeenEv=new Set([...guestSeenEv].slice(-120));
+  updateHud();
+}
+function showGuestResult(result){
+  phase='setend';bgmStop();localResult=result;
+  result.lines.forEach(l=>{if(players[l.i]){players[l.i].score=l.s;players[l.i].total=l.total;}});
+  $('resultTitle').textContent=result.final?'🏆 最終結果':'セット'+result.setNo+' 結果';
+  $('resultList').innerHTML=(result.reason?`<div style="font-size:15px;margin-bottom:8px">${escapeHtml(result.reason)}</div>`:'')+
+    result.lines.map((l,idx)=>`${idx+1}位 <span style="color:${PCOLORS[(l.i-mySeat+4)%4]}">${escapeHtml(nameOf(l.i))}</span> ${result.final?l.total+'点':l.s+'点（合計'+l.total+'）'}${l.bonus?' 🎉+50':''}`).join('<br>');
+  $('leaveBtn').style.display='';
+  $('rematchInfo').textContent='';
+  $('nextBtn').disabled=false;
+  $('nextBtn').textContent=result.final?'もう1回（全員で再戦）':'ホストの開始を待っています…';
+  if(!result.final)$('nextBtn').disabled=true;
+  $('resultOv').classList.remove('hidden');
+  if(result.bonusPlayer>=0)sBonus(result.bonusPlayer===mySeat);
+  else if(result.lines[0]&&result.lines[0].i===mySeat)sFanfare();else sEnd();
+  updateHud();wakeLockOff();
+}
+function renderRematchInfo(){
+  if(!online||phase!=='setend')return;
+  const humans=[...humanSeats];
+  const ready=humans.filter(seat=>rematchFlags[seat]).length;
+  $('rematchInfo').textContent='再戦希望 '+ready+'/'+humans.length+'人'+(ready<humans.length?'（全員が押すと始まります）':'');
+  if(localResult&&localResult.final&&!rematchFlags[mySeat])$('nextBtn').disabled=false;
+}
+function onPeerGone(seat,name){
+  if(seat==null)return;
+  toast((name||nameOf(seat))+'が退室しました'+(onlineStarted?'。CPUが引き継ぎます':''),2000);
+  humanSeats.delete(seat);delete rosterNames[seat];
+  if(players[seat]){players[seat].human=false;players[seat].inputDown=false;players[seat].inputMode=null;}
+  if(NET&&NET.isHost&&onlineStarted){sendSnapshotNow();
+    if(phase==='setend'){NET.rematch[seat]=false;NET.checkRematch();}}
+  buildHud();updateHud();
+  if(NET&&!onlineStarted)renderLobby(NET.roster,NET.settings,NET.isHost,mySeat);
+}
+function onPromoted(lastSnapshot){
+  if(!NET)return;
+  evSeq=Math.max(evSeq,...guestSeenEv,0); // イベントidも旧ホストの続きから
+  mySeat=NET.mySeat;
+  humanSeats=new Set(NET.roster.map(r=>r.seat));
+  rosterNames={};NET.roster.forEach(r=>rosterNames[r.seat]=r.name);
+  toast('ホストが退室しました。あなたがホストです',2200);
+  if(lastSnapshot&&onlineStarted){
+    const decoded=FishingOnline.decodeSnapshot(lastSnapshot);
+    if(decoded){
+      snapPrev=null;snapCur=decoded;snapCurAt=performance.now();
+      applySnapshotState(decoded,1);
+      phase=decoded.phase;timeLeft=decoded.timeLeft;localResult=decoded.result;
+      players.forEach(p=>{p.human=humanSeats.has(p.i);p.ai={state:'idle',fish:null,t:0,guardT:0,ex:0,ey:0};
+        p.attachTarget=null;p.attachT=0;
+        /* 昇格後は自分がシミュレーションするので重力・糸長・レバーを正しく張り直す */
+        const ri=remoteInput[p.i];
+        p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:((ri&&ri.pref)||'BL')):{x:0,y:1};
+        p.lineLen=isMeSeat(p.i)?lineLen:((ri&&ri.lineLen)||p.lineLen||132);
+        if(isMeSeat(p.i))p.leverDown=leverDown;});
+      if(phase==='play')bgmStart('play');
+      if(phase==='setend'&&localResult){showGuestResult(localResult);
+        NET.rematch=[false,false,false,false];rematchFlags=NET.rematch.slice();
+        $('nextBtn').disabled=false;
+        $('nextBtn').textContent=localResult.final?'もう1回（全員で再戦）':'つぎのセットへ';
+        NET.checkRematch(); // 全員の再戦希望をリセットして押し直してもらう
+        toast('再戦希望は押し直してね',2000);}
+      sendSnapshotNow();
+    }
+  }else{
+    $('onlineOv').classList.remove('hidden');
+    renderLobby(NET.roster,NET.settings,true,mySeat);
+  }
+  buildHud();updateHud();
+}
+function onNetClosed(reason){
+  if(reason==='code-in-use'&&createRetries<5){
+    createRetries++;
+    const name=NET?NET.name:'ホスト';
+    NET=makeRoom();beginOnline();
+    NET.createRoom(name,{mode,cpuLv,humans:4});
+    mySeat=NET.mySeat;humanSeats=new Set([mySeat]);
+    rosterNames={};rosterNames[mySeat]=NET.name;
+    netStatus('番号が重なったので作り直しました');
+    renderLobby(NET.roster,NET.settings,true,mySeat);
+    return;
+  }
+  const msgs={expired:'15分たったので部屋を閉じました','not-found':'部屋が見つかりません',
+    full:'部屋は満員です',playing:'その部屋は対戦中です','code-in-use':'その番号は使用中です。もう一度作ってね',
+    disconnected:'接続が切れました'};
+  leaveOnline(msgs[reason]||'部屋を閉じました');
+}
+
+
 /* ---------- 起動 ---------- */
 applySeat();
 players=[0,1,2,3].map(newPlayer);
@@ -953,27 +2397,46 @@ resetFish();
 buildHud();resize();updateHud();updateLever();
 requestAnimationFrame(loop);
 window.__FP__={get players(){return players},get fishes(){return fishes},get phase(){return phase},
- get seat(){return seatChoice},get lineLen(){return lineLen},pointer,startGame,step,resolveBucket,
+ get seat(){return seatChoice},get lineLen(){return lineLen},get leverDown(){return leverDown},
+ get setNo(){return setNo},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},
+ get layout(){const r=cv.getBoundingClientRect();
+   return {boardTop:r.top,boardBottom:r.bottom,boardLeft:r.left,boardWidth:r.width,
+     viewW:innerWidth,viewH:innerHeight,bottomGap:innerHeight-r.bottom,scale,lineLen,
+     linePx:lineLen*scale};},
+ online:{version:1,on:(ev,fn)=>FPEvents.on(ev,fn),snapshot:fpSnapshot,
+   get isOnline(){return online},get net(){return NET},get mySeat(){return mySeat},
+   get humanSeats(){return [...humanSeats]},get started(){return onlineStarted}},
+ pointer,startGame,step,resolveBucket,metalDot,findBucketSpot,
  capsuleDist,bucketFish,deposit,tryAttach,blackBlocks,DBG,
  setSeat(s){seatChoice=s;applySeat();players=[0,1,2,3].map(newPlayer);resetFish();updateHud();}};
 const qs=new URLSearchParams(location.search);
 if(qs.has('seat')){seatChoice=qs.get('seat')==='BR'?'BR':'BL';applySeat();players=[0,1,2,3].map(newPlayer);resetFish();updateHud();}
+const invite=FishingOnline.parseInvite(location.search);
+if(invite)openOnline(invite);
 if(qs.has('demo')){startGame();for(let n=0;n<90;n++)step(1/30);}
 if(qs.has('auto')){
   startGame();
   const autoSec=parseInt(qs.get('auto'))||60;
   // 自動確認用：指アンカーを魚の上へ、運搬時は自バケツ上で下へ引く
   inputMode='fish';pointer.down=true;pointer.active=true;
+  players[0].inputDown=true;players[0].inputMode='fish';
   for(let n=0;n<autoSec*30&&phase==='play';n++){
     const me=players[0];
+    const targetFish=me.carry?null:
+      fishes.filter(f=>f.state==='pond').sort((a,b)=>KINDS[b.kind].pts-KINDS[a.kind].pts)[0];
+    // 釣りにくい魚はしっぽ側から頭方向へゆっくり、という実操作を再現する
     const dest=me.carry?{x:me.bucket.x,y:me.bucket.y+30}:
-      (fishes.filter(f=>f.state==='pond').sort((a,b)=>KINDS[b.kind].pts-KINDS[a.kind].pts)[0]||me.bucket);
+      (targetFish?metalDot(targetFish):me.bucket);
     const tx=dest.x,ty=dest.y-lineLen;
     const dx=tx-pointer.x,dy=ty-pointer.y,d=Math.hypot(dx,dy)||1;
-    const sp=me.carry?6.5:10;
-    pointer.x+=dx/d*Math.min(d,sp);pointer.y+=dy/d*Math.min(d,sp);
-    pointer.vy=dy/d*Math.min(d,sp)*30;
+    const sp=me.carry?6.5:(d<90?2.2:10);
+    const mx=dx/d*Math.min(d,sp),my=dy/d*Math.min(d,sp);
+    pointer.x+=mx;pointer.y+=my;
+    pointer.vx=mx*30;pointer.vy=my*30;
+    me.inputAnchor.x=pointer.x;me.inputAnchor.y=pointer.y;
+    me.inputVel.x=pointer.vx;me.inputVel.y=pointer.vy;
     if(me.carry&&dist(me.magnet,me.bucket)<BUCKET_R+18)pointer.pull+=8;
+    me.pull=pointer.pull;
     step(1/30);
   }
   document.title='AUTO '+players.map(p=>NAMES[p.i]+':'+bucketFish(p.i).length+'匹/'+fishScore(p.i)+'点').join(' ')+' phase='+phase+' t='+timeLeft.toFixed(1)+' '+JSON.stringify(DBG);
