@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>フィッシングポンド</title>
+<title>FISHING POND</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;touch-action:none}
@@ -38,6 +38,9 @@ button{font-family:inherit;font-weight:800;border:none;border-radius:999px;curso
 @media (orientation:portrait) and (min-width:500px){#bar{justify-content:center}#guardBtn{flex:none;width:150px}#leverBtn{min-width:96px;padding:11px 8px}}
 @media (orientation:landscape) and (max-height:500px){#app{flex-direction:row;align-items:stretch}#hud{width:168px;flex:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto 1fr;margin:0 6px 0 0}.score{width:100%;padding:5px 2px}.score .nm{font-size:10px}.score .pt{font-size:19px}.score .bk{font-size:10px}.score.cTL{grid-area:1/1}.score.cTR{grid-area:1/2}.score.cBL{grid-area:3/1}.score.cBR{grid-area:3/2}#mid{grid-area:2/1/3/3;padding:6px 4px}#time{font-size:28px}#stage{width:auto;flex:1;align-self:stretch}#bar{width:92px;flex-direction:column;margin:0 6px 0 0;justify-content:center}#leverBtn{flex:none;min-width:0;width:100%;min-height:64px;padding:12px 2px;font-size:14px}#bar{height:auto}#guardBtn{flex:none;width:100%;padding:12px 4px;font-size:13px;line-height:1.35}.overlay{padding:10px 110px 10px 170px}.how{max-width:620px;column-count:2;column-gap:22px}}
 h1{font-size:clamp(26px,8.2vw,52px);white-space:nowrap;letter-spacing:.04em;color:#ffe9a8;text-shadow:0 3px 0 #b26a00,0 6px 14px rgba(0,0,0,.5)}
+/* 英語タイトル: 英字は字幅が狭いので係数を上げて現行と同じ占有感に。タイトル画面だけにスコープ */
+#titleOv h1.gameTitle{font-size:clamp(28px,9.8vw,52px);font-weight:800;letter-spacing:.02em;line-height:1.05}
+@media (orientation:landscape) and (max-height:500px){#titleOv h1.gameTitle{font-size:clamp(26px,6.2vw,40px)}}
 .sub{font-size:14px;line-height:1.5}.big{padding:14px 30px;font-size:20px;background:#ff9f2e;color:#4a2700;box-shadow:0 5px 0 #c46f00}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c46f00}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.rowlabel{font-size:13px;font-weight:800;color:#ffe9a8}
 .chip{padding:8px 12px;font-size:14px;white-space:nowrap;background:rgba(255,248,236,.16);color:#fff8ec;border:2px solid rgba(255,232,190,.45)}
@@ -63,7 +66,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 <div id="stage">
 <canvas id="cv"></canvas><div id="topHint">🎣 上のバケツの魚は、指を得点板の方へ</div><div id="toast"></div>
 <div class="overlay" id="titleOv">
-<h1>🎣 フィッシングポンド</h1>
+<h1 class="gameTitle" lang="en">FISHING POND</h1>
 <div class="sub">指の約3cm下に竿先と糸が出ます。<br>上のバケツは、指を得点板の方へ。<br>そーっと運んで、バケツの上で魚をタップ！</div>
 <div class="fishline"><span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span><span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span></div>
 <div class="row" id="seatRow"><span class="rowlabel">あなたの席</span><button class="chip sel" data-seat="BL">↙ 左下</button><button class="chip" data-seat="BR">右下 ↘</button></div>
@@ -79,7 +82,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 ・自分のバケツの魚は<b>スワイプ</b>で並べ替えできます。黒を入口側に置くと守りになります。<br>
 ・黒2匹で全滅。同色4匹か5種類で即終了＋<b>ボーナス50点</b>。</div>
 <div id="playCount">👥 —</div>
-<div class="foot">ryuichi umeda<br><a href="mailto:november11@muse.ai?subject=フィッシングポンドについて">お問い合わせ</a> ・ made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a></div>
+<div class="foot">ryuichi umeda<br><a href="mailto:november11@muse.ai?subject=FISHING PONDについて">お問い合わせ</a> ・ made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a></div>
 </div>
 <div class="overlay hidden" id="onlineOv">
 <h1>🌐 オンライン</h1>
@@ -241,7 +244,8 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
         p.carry2 ? s.fishes.indexOf(p.carry2) : -1,
         p.score || 0, p.total || 0, Math.round((p.stun || 0) * 10),
         Math.round((p.z || 0) * 100), Math.round((p.bite || 0) * 100),
-        p.biteFish ? s.fishes.indexOf(p.biteFish) : -1]),
+        p.biteFish ? s.fishes.indexOf(p.biteFish) : -1,
+        Math.round((p.tangleGrace || 0) * 10), (p.tangleWith == null ? -1 : p.tangleWith) + 1]),
       ev: s.events || [],           // [{id,type,seat,kind}] SE・演出用（直近分）
       result: s.result || null,     // セット終了時の順位・理由
     };
@@ -257,9 +261,11 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       players: snap.pl.map(a => ({
         anchor: { x: a[0], y: a[1] }, magnet: { x: a[2], y: a[3] },
         guarding: !!a[4], mustCatch: !!a[5], carryIdx: a[6], carry2Idx: a[7],
-        score: a[8], total: a[9], stun: a[10] / 10,
+        score: a[8], total: a[9], stun: Math.max(0, Math.min(3, (a[10] || 0) / 10)),
         z: (a[11] || 0) / 100, bite: (a[12] || 0) / 100,
-        biteFishIdx: a[13] != null ? a[13] : -1 })),
+        biteFishIdx: a[13] != null ? a[13] : -1,
+        tangleGrace: Math.max(0, Math.min(1, (a[14] || 0) / 10)),
+        tangleWith: (a[15] >= 1 && a[15] <= 4) ? a[15] - 1 : -1 })),
       events: snap.ev || [], result: snap.result || null,
     };
   }
@@ -806,7 +812,7 @@ function newPlayer(i){
     anchor:{x:b.x,y:b.y-lineLen},anchorTarget:{x:b.x,y:b.y-lineLen},
     magnet:{x:b.x,y:b.y,px:b.x,py:b.y,vx:0,vy:0},
     target:{x:b.x,y:b.y},carry:null,carry2:null,guarding:false,mustCatch:false,
-    stun:0,swing:0,speed:0,speedSmooth:0,accel:0,z:0,attachTarget:null,attachT:0,attachCooldown:0,bite:0,biteFish:null,
+    stun:0,tangleGrace:0,tangleWith:-1,swing:0,speed:0,speedSmooth:0,accel:0,z:0,attachTarget:null,attachT:0,attachCooldown:0,bite:0,biteFish:null,
     ai:{state:'idle',fish:null,t:0,guardT:0,ex:0,ey:0}};
 }
 function placePondFish(f,thorough=false){
@@ -879,7 +885,7 @@ function startSet(){
     p.leverDown=true;p.inputDown=false;p.inputMode=null;p.pull=0;
     p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:'BL'):{x:0,y:1};
     p.bucket=BUCKETS[p.i];p.score=0;p.carry=null;p.carry2=null;p.guarding=false;
-    p.mustCatch=false;p.stun=0;p.attachCooldown=0;
+    p.mustCatch=false;p.stun=0;p.tangleGrace=0;p.tangleWith=-1;p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;p.attachCooldown=0;
     p.anchor.x=p.bucket.x-p.grav.x*p.lineLen;p.anchor.y=p.bucket.y-p.grav.y*p.lineLen;p.anchorTarget.x=p.anchor.x;p.anchorTarget.y=p.anchor.y;
     p.inputAnchor.x=p.anchor.x;p.inputAnchor.y=p.anchor.y;
     p.magnet.x=p.bucket.x;p.magnet.y=p.bucket.y;p.magnet.px=p.bucket.x;p.magnet.py=p.bucket.y;
@@ -908,7 +914,7 @@ function bonusCheck(i){
 }
 function endSet(reason,bonusPlayer){
   if(phase!=='play')return;
-  phase='setend';bgmStop();let lines=[];
+  phase='setend';bgmStop();players.forEach(p=>{p.stun=0;p.tangleGrace=0;p.tangleWith=-1;});let lines=[];
   players.forEach(p=>{let s=fishScore(p.i);if(p.i===bonusPlayer)s+=50;p.score=s;p.total+=s;
     lines.push({i:p.i,s,total:p.total,bonus:p.i===bonusPlayer});});
   lines.sort((a,b)=>b.total-a.total);
@@ -1069,10 +1075,15 @@ stageEl.addEventListener('pointerdown',e=>{
     me.inputDown=true;me.inputMode='fish';me.pull=0;me.inputAnchor.x=cpt.x;me.inputAnchor.y=cpt.y;
     me.anchorTarget.x=cpt.x;me.anchorTarget.y=cpt.y;
     if(online&&NET&&!NET.isHost){
-      predict={anchor:{x:pt.x,y:pt.y+fingerOffset},magnet:{x:clamp(pt.x,18,W-18),y:clamp(pt.y+fingerOffset+lineLen,18,H-18),px:0,py:0}};
-      predict.magnet.px=predict.magnet.x;predict.magnet.py=predict.magnet.y;
+      if(me.stun>0){ // 絡まり中は予測磁石を現在位置から始める（ワープ禁止）
+        const md=canonicalToDisplay(me.magnet.x,me.magnet.y);
+        predict={anchor:{x:pt.x,y:pt.y+fingerOffset},magnet:{x:md.x,y:md.y,px:md.x,py:md.y}};
+      }else{
+        predict={anchor:{x:pt.x,y:pt.y+fingerOffset},magnet:{x:clamp(pt.x,18,W-18),y:clamp(pt.y+fingerOffset+lineLen,18,H-18),px:0,py:0}};
+        predict.magnet.px=predict.magnet.x;predict.magnet.py=predict.magnet.y;
+      }
       sendLocalInput(true);
-    }else if(!me.carry&&!me.carry2){
+    }else if(!me.carry&&!me.carry2&&me.stun<=0){ // 絡まり中は再タッチでワープできない
       me.anchor.x=cpt.x;me.anchor.y=cpt.y;
       me.magnet.x=clamp(cmag.x,18,W-18);me.magnet.y=clamp(cmag.y,18,H-18);
       me.magnet.px=me.magnet.x;me.magnet.py=me.magnet.y;me.magnet.vx=me.magnet.vy=0;
@@ -1221,20 +1232,22 @@ function stepMagnet(p,dt){
    if(p.human){p.inputVel.x*=dec;p.inputVel.y*=dec;}} // ゲストが止めても食いつき速度が残らない
   const zTarget=p.human?(p.leverDown?0:1):(p.carry?1:0);
   p.z+=(zTarget-p.z)*Math.min(1,dt*7);if(Math.abs(zTarget-p.z)<0.01)p.z=zTarget;
-  if(p.stun>0)p.stun-=dt;
+  if(p.tangleGrace>0)p.tangleGrace=Math.max(0,p.tangleGrace-dt);
+  if(p.stun>0){p.stun-=dt;
+    if(p.stun<=0){p.stun=0;releaseTangle(p);}} // 3秒で必ず解放（離れても早まらない）
   if(p.attachCooldown>0)p.attachCooldown-=dt;
   // アンカー（竿先）決定
   if(p.human){
     if(p.inputMode==='fish'&&p.inputDown){p.anchorTarget.x=p.inputAnchor.x;p.anchorTarget.y=p.inputAnchor.y;}
     else if(p.guarding){p.anchorTarget.x=p.bucket.x-p.grav.x*p.lineLen;p.anchorTarget.y=p.bucket.y-p.grav.y*p.lineLen;}
     const adx=p.anchorTarget.x-p.anchor.x,ady=p.anchorTarget.y-p.anchor.y,ad=Math.hypot(adx,ady);
-    const maxMove=(isMeSeat(p.i)&&p.inputDown)?1e9:1150*dt; // 自分は指に即時追従、根元も同距離
+    const maxMove=p.stun>0?240*dt:((isMeSeat(p.i)&&p.inputDown)?1e9:1150*dt); // 自分は指に即時追従。ただし絡まり中は竿先もゆっくりしか動けない（再タッチ投影ワープ防止）
     if(ad>maxMove){p.anchor.x+=adx/ad*maxMove;p.anchor.y+=ady/ad*maxMove;}
     else{p.anchor.x=p.anchorTarget.x;p.anchor.y=p.anchorTarget.y;}
   }else{
     // CPUは目標磁石位置の真上に竿先を置く（同じ糸長）
     const tx=(p.guarding?p.bucket.x:p.target.x)-p.grav.x*p.lineLen,ty=(p.guarding?p.bucket.y:p.target.y)-p.grav.y*p.lineLen;
-    const k=1-Math.exp(-dt*4.6);
+    const k=1-Math.exp(-dt*(p.stun>0?1.1:4.6)); // CPUも絡まり中は竿先が鈍る
     p.anchor.x+=(tx-p.anchor.x)*k;p.anchor.y+=(ty-p.anchor.y)*k;
   }
   const sub=3,sdt=dt/sub;
@@ -1476,17 +1489,45 @@ function stepCarry(p,dt){
     }
   }
 }
+const TANGLE_SEC=3; // 絡まったら3秒後に解放（本人指示 2026-12-20）
 function stepTangle(dt){
   for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
     const pa=players[a],pb=players[b];
     if(pa.stun>0||pb.stun>0)continue;
+    if(pa.tangleGrace>0||pb.tangleGrace>0)continue; // 解放直後の即再絡まり防止
     if(dist(pa.magnet,pb.magnet)<30){
-      pa.stun=pb.stun=0.9;
+      pa.stun=pb.stun=TANGLE_SEC;
+      pa.tangleWith=b;pb.tangleWith=a;
+      for(const p of [pa,pb]){p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;}
       pushEvent('tangle',a,b,null,b);
-      if(isMeSeat(a)||isMeSeat(b))toast('🌀 糸がからまった！',1000);
-      sTangle();
+      if(isMeSeat(a)||isMeSeat(b)){toast('🌀 糸がからまった！',1000);sTangle();}
     }
   }
+}
+function releaseTangle(p){ // stunが0を跨いだ1回だけ呼ばれる（ホスト/オフラインのみ減算する）
+  const q=players[p.tangleWith];
+  p.tangleGrace=1.0;
+  if(q&&q.tangleWith===p.i){
+    q.tangleGrace=Math.max(q.tangleGrace,1.0);
+    // 近いままなら押し分けて離脱できるようにする（速度は変えない）
+    const d=dist(p.magnet,q.magnet);
+    if(d<42){
+      let dx=q.magnet.x-p.magnet.x,dy=q.magnet.y-p.magnet.y,L=Math.hypot(dx,dy);
+      if(L<0.01){const a=p.i*Math.PI/2+0.6;dx=Math.cos(a);dy=Math.sin(a);L=1;}
+      const push=(42-d)/2+2;dx/=L;dy/=L;
+      for(const [r,sgn] of [[p,-1],[q,1]]){
+        const nx=clamp(r.magnet.x+dx*push*sgn,18,W-18),ny=clamp(r.magnet.y+dy*push*sgn,18,H-18);
+        r.magnet.px+=nx-r.magnet.x;r.magnet.py+=ny-r.magnet.y; // 実際に動いた分だけpx/pyもずらす（壁際の人工速度防止）
+        r.magnet.x=nx;r.magnet.y=ny;
+      }
+    }
+    if(phase==='play'){
+      pushEvent('untangle',p.i,-1,null,q.i);
+      if(isMeSeat(p.i)||isMeSeat(q.i)){toast('✨ ほどけた！',800);sUntangle();}
+    }
+    q.tangleWith=-1;
+  }
+  p.tangleWith=-1;
 }
 
 /* ---------- CPU ---------- */
@@ -1737,7 +1778,15 @@ function drawMagnetBall(p){
   ctx.strokeStyle='rgba(120,80,40,.4)';ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(m.x-2,m.y+1,9,0.4,2.4);ctx.stroke();
   ctx.beginPath();ctx.arc(m.x+3,m.y-2,7,3.4,5.4);ctx.stroke();
-  if(p.stun>0){ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('🌀',m.x,m.y-28);}
+  if(p.stun>0){ // 残り秒を大きく。読まなくても弧で「ほどける直前」が分かる
+    ctx.strokeStyle='rgba(255,248,236,.9)';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(m.x,m.y,23,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(p.stun/3,0,1));ctx.stroke();
+    ctx.font='bold 40px sans-serif';ctx.textAlign='center';
+    ctx.lineWidth=7;ctx.strokeStyle='rgba(70,44,18,.85)';
+    const label='🌀'+Math.max(1,Math.ceil(p.stun));
+    ctx.strokeText(label,m.x,m.y-34);
+    ctx.fillStyle=p.stun<=1?'#ffd94d':'#fff8ec';ctx.fillText(label,m.x,m.y-34);
+  }
 }
 function draw(){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
@@ -1792,7 +1841,7 @@ function step(dt){
    BGMは lookahead スケジューラで小節単位にレイヤーを足し引きする。 */
 let AC=null,master=null,bgmBus=null,seBus=null,noiseBuf=null,audioUnlocked=false;
 let soundOn=true;try{soundOn=localStorage.getItem('fp-sound')!=='0';}catch(e){}
-let bgmTimer=null,bgmStep=0,bgmNextT=0,bgmMode=null,bgmLevel=0,bgmFadeTimer=null;
+let bgmTimer=null,bgmStep=0,bgmNextT=0,bgmMode=null,bgmLevel=0,bgmPrevLevel=0,bgmLevelBar=-1,bgmFadeTimer=null;
 const seLast={},KIND_NOTE={black:57,white:72,blue:74,yellow:76,red:79,nushi:84}; // 魚の価値＝音程
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function audioInit(){
@@ -1903,6 +1952,7 @@ const sGuard=on=>{woodTok(0.12,0,0,on?67:74);if(on)woodTok(0.09,0.07,0,72);};
 const sBlocked=()=>{if(cool('blocked',500))woodTok(0.11,0,0,60);}; // 見張り/黒に阻まれた鈍い音
 const sArrange=()=>{if(cool('arrange',160))noiseHit(0.09,{vol:0.03,freq:800,ftype:'lowpass'});};
 const sTangle=()=>{if(!cool('tangle',600))return;pluck(69,0.11);pluck(70,0.09,0.06);noiseHit(0.18,{vol:0.04,freq:900,sweepTo:500});}; // 糸の不協和（半音）
+const sUntangle=()=>{if(!cool('untangle',600))return;pluck(76,0.10);pluck(81,0.09,0.07);}; // ほどけた合図（柔らかい上昇）
 function sWipe(i=0){ // 黒2匹全滅: 水が抜ける＋木琴の下降。sawtoothの警報音は使わない
   const v=isMeSeat(i)?1:0.6,pan=seatPan(i);duckBgm(0.7);
   noiseHit(0.65,{vol:0.13*v,pan,freq:1100,sweepTo:180,ftype:'lowpass',atk:0.02});
@@ -1922,7 +1972,9 @@ function sBonus(mine=true){ // ボーナス達成は通常勝利より一段大�
   if(mine)[60,64,67].forEach(m=>tone(m,0.9,{type:'sine',vol:0.05,when:0.62,lp:1600}));
   noiseHit(0.5,{vol:mine?0.05:0.03,when:0.35,freq:900,sweepTo:1600,q:0.5}); // 水しぶきの歓声代わり
 }
-/* --- BGM: 8小節ループ（C-Am-F-G ×2）、レイヤーで展開 --- */
+/* --- BGM: 8小節・64ステップ。 本編はステップ0.3125秒＝20.0秒ループ（♩96）。
+   周回ごとに段階S0〜S8が上がり、音楽でも時間を感じる（本人指示 2026-12-20）。
+   テンポは上げない。体感の加速は裏拍・16分ゴーストで出す。 --- */
 const CHORDS=[{root:48,tones:[60,64,67]},{root:45,tones:[57,60,64]},
               {root:41,tones:[53,57,60]},{root:43,tones:[55,59,62]}];
 const MEL=[ // 8分音符×64。null=休符。モチーフ→応答→高揚→回帰
@@ -1930,49 +1982,81 @@ const MEL=[ // 8分音符×64。null=休符。モチーフ→応答→高揚→�
   77,null,81,null,79,76,74,null, 79,null,74,null,71,null,null,null,
   76,null,79,null,81,79,84,null, 81,null,79,null,76,null,74,null,
   77,76,74,72,74,null,71,null,   72,null,null,null,null,null,null,null];
-function bgmIntensity(){ // 小節頭でのみ判定＝急に変わらない
+function bgmStage(step){ // 小節頭でのみ判定＝急に変わらない。土台は周回で決まり、セット内では下がらない
   if(bgmMode!=='play')return 0;
+  const totalLoops=Math.max(1,(setSeconds||60)/20);       // 60秒→3周 / 3分→9周
+  const loopIndex=Math.floor(step/64);
+  const base=Math.min(8,Math.floor(loopIndex*9/totalLoops)); // 60秒:+3段/周、3分:+1段/周
   let reach=false;
   try{for(let i=0;i<4;i++){const bf=bucketFish(i),kinds=bf.map(f=>f.kind==='nushi'?'white':f.kind),c={};
     kinds.forEach(k=>c[k]=(c[k]||0)+1);
     if(Object.values(c).some(n=>n>=3)||new Set(kinds).size>=4)reach=true;}}catch(e){}
   const carryHigh=players[mySeat]&&players[mySeat].carry&&['red','nushi'].includes(players[mySeat].carry.kind);
-  if(timeLeft<=15||reach)return 2;
-  if(timeLeft<=45||carryHigh)return 1;
-  return 0;
+  let overlay=0;
+  if(reach||carryHigh)overlay=1;
+  if(timeLeft<=15)overlay=2;
+  return Math.min(8,base+overlay);
 }
 function scheduleStep(step,at){
   const bar=Math.floor(step/8)%8,ch=CHORDS[bar%4],inBar=step%8,title=bgmMode==='title';
-  if(inBar===0)bgmLevel=bgmIntensity();
+  if(inBar===0&&!title){ // 小節頭で段階更新。新規レイヤーは初小節60%で入る
+    const lv=bgmStage(step);
+    if(lv!==bgmLevel){bgmPrevLevel=bgmLevel;bgmLevel=lv;bgmLevelBar=Math.floor(step/8);}
+  }
+  const S=title?0:bgmLevel;
+  const fade=th=>(S>=th&&bgmPrevLevel<th&&Math.floor(step/8)===bgmLevelBar)?0.6:1; // 入りの段差を和らげる
   const mel=MEL[step%64];
   if(mel&&(!title||inBar%2===0)) // タイトルは同じ旋律を疎らに＝選択画面からテーマが耳に残る
-    tone(mel,0.5,{type:'triangle',vol:title?0.075:0.085,at,bus:bgmBus,lp:3000});
+    tone(mel,0.5,{type:'triangle',vol:title?0.075:(S>=7?0.092:0.085),at,bus:bgmBus,lp:S>=7?3400:3000});
   if(inBar===0||inBar===4) // 低音: 小節に2回、柔らかいサイン
     tone(ch.root,1.1,{type:'sine',vol:title?0.10:0.13,at,bus:bgmBus,lp:700});
-  if(!title&&bgmLevel>=1){
-    if(inBar===2||inBar===6)tone(ch.tones[1]+12,0.5,{type:'sine',vol:0.045,at,bus:bgmBus,lp:2200}); // ハモリ
-    if(inBar%2===0)noiseHit(0.05,{vol:0.016,at,bus:bgmBus,freq:1500,q:1.6}); // 木魚の拍
+  if(!title&&S>=1&&inBar%2===0) // S1 木魚の拍＝時間の刻み
+    noiseHit(0.05,{vol:0.014*fade(1),at,bus:bgmBus,freq:1500,q:1.6});
+  if(!title&&S>=2&&(inBar===2||inBar===6)) // S2 ハモリ
+    tone(ch.tones[1]+12,0.5,{type:'sine',vol:(S>=7?0.048:0.042)*fade(2),at,bus:bgmBus,lp:2200});
+  if(!title&&S>=3&&inBar%2===1) // S3 低音が歩く
+    tone(ch.root+7,0.4,{type:'sine',vol:0.070*fade(3),at,bus:bgmBus,lp:700});
+  if(!title&&S>=4) // S4 さざ波シェイカー
+    noiseHit(0.07,{vol:0.010*fade(4),at,bus:bgmBus,freq:3000,q:0.7,atk:0.02});
+  if(!title&&S>=5&&inBar%2===1) // S5 裏拍の木魚＝体感が速くなる
+    noiseHit(0.04,{vol:0.008*fade(5),at,bus:bgmBus,freq:1700,q:1.8});
+  if(!title&&S>=6){ // S6 アルペジオが次小節へ引っ張る
+    if(inBar===3)tone(ch.tones[2]+12,0.35,{type:'triangle',vol:0.032*fade(6),at,bus:bgmBus,lp:2800});
+    if(inBar===7)tone(ch.tones[0]+24,0.35,{type:'triangle',vol:0.026*fade(6),at,bus:bgmBus,lp:2800});
   }
-  if(!title&&bgmLevel>=2){
-    if(inBar%2===1)tone(ch.root+7,0.4,{type:'sine',vol:0.08,at,bus:bgmBus,lp:700}); // 低音が歩き出す
-    noiseHit(0.07,{vol:0.011,at,bus:bgmBus,freq:3400,q:0.7,atk:0.02}); // 水面のさざ波シェイカー（低音量・帯域制限）
+  if(!title&&S>=7){ // S7 終止フィル（周回の終わりの予告。最後は休符の呼吸を残す）
+    const st=step%64;
+    if(st===59)tone(76,0.4,{type:'triangle',vol:0.070*fade(7),at,bus:bgmBus,lp:3000});
+    if(st===61)tone(79,0.4,{type:'triangle',vol:0.070*fade(7),at,bus:bgmBus,lp:3000});
+  }
+  if(!title&&S>=8){
+    if(bar>=4)noiseHit(0.05,{vol:0.006*fade(8),at:at-0.15625,bus:bgmBus,freq:3000,q:0.7,atk:0.015}); // 16分ゴースト（前ステップ側で先行配置）
+    if(bar===7&&inBar===4)tone(65,0.8,{type:'sine',vol:0.035*fade(8),at,bus:bgmBus,lp:2000}); // G7の7th＝緊張
   }
   if(title&&step%32===24)tone(88,0.16,{type:'sine',vol:0.03,at,bus:bgmBus,slideTo:76}); // たまにしずく
 }
-function bgmStart(mode){
+function bgmStart(mode,resume){
   if(!AC||!soundOn)return;
   const m=mode||(phase==='play'?'play':'title');
   if(bgmTimer&&bgmMode===m)return;
-  bgmStop(0.08);bgmMode=m;bgmStep=0;bgmLevel=0;
+  bgmStop(0.08);bgmMode=m;bgmLevel=0;bgmPrevLevel=0;bgmLevelBar=-1;
   clearTimeout(bgmFadeTimer);
   bgmBus.gain.cancelScheduledValues(AC.currentTime);
   bgmBus.gain.setTargetAtTime(0.55,AC.currentTime,0.08);
-  bgmNextT=AC.currentTime+0.06;
-  const stepDur=m==='title'?0.36:0.27; // ♩≈83 / ♩≈111。テンポは変えずレイヤーで熱くする
+  const stepDur=m==='title'?0.375:0.3125; // タイトル♩80(24秒) / 本編♩96・64ステップ=20.0秒ループ
+  if(resume&&m==='play'&&phase==='play'){ // 中断復帰は経過位置から。段階を後戻りさせない
+    const elapsedSet=Math.max(0,(setSeconds||60)-timeLeft);
+    bgmStep=Math.ceil(elapsedSet/stepDur);
+    bgmNextT=AC.currentTime+Math.max(0.03,bgmStep*stepDur-elapsedSet);
+    bgmLevel=bgmStage(bgmStep);bgmPrevLevel=bgmLevel;
+  }else{
+    bgmStep=0;
+    bgmNextT=AC.currentTime+0.06;
+  }
   bgmTimer=setInterval(()=>{ // lookahead: setIntervalの揺れを音に出さない
     if(!soundOn||AC.state!=='running')return;
     if(bgmNextT<AC.currentTime-0.2)bgmNextT=AC.currentTime+0.06; // 中断復帰時の過去分バースト防止
-    while(bgmNextT<AC.currentTime+0.14){scheduleStep(bgmStep,bgmNextT);bgmStep++;bgmNextT+=stepDur;}
+    while(bgmNextT<AC.currentTime+0.22){scheduleStep(bgmStep,bgmNextT);bgmStep++;bgmNextT+=stepDur;} // 0.22=S8ゴースト(at-0.15625)を未来に置くため
   },30);
 }
 function bgmStop(fade=0.3){
@@ -1983,7 +2067,7 @@ function bgmStop(fade=0.3){
 }
 function resumeAfterHidden(){
   if(soundOn&&audioUnlocked){audioInit();
-    if(phase!=='setend')bgmStart(phase==='play'?'play':'title');}
+    if(phase!=='setend')bgmStart(phase==='play'?'play':'title',true);}
   if(phase==='play')wakeLockOn(); // 復帰時に画面ロック（消灯防止）も取り直す
 }
 document.addEventListener('visibilitychange',()=>{
@@ -1996,7 +2080,7 @@ document.addEventListener('pointerdown',e=>{ // 最初のタップで選択画�
   if(!soundOn||e.target.closest('#soundBtn'))return;
   audioInit();
   if(phase==='title')bgmStart('title');
-  else if(phase==='play'&&!bgmTimer)bgmStart('play');
+  else if(phase==='play'&&!bgmTimer)bgmStart('play',true);
 },{passive:true});
 $('soundBtn').textContent=soundOn?'🔊':'🔇';
 $('soundBtn').setAttribute('aria-label','音のオン・オフ');
@@ -2005,7 +2089,7 @@ $('soundBtn').onclick=()=>{
   try{localStorage.setItem('fp-sound',soundOn?'1':'0');}catch(e){}
   if(!soundOn){bgmStop(0.12);if(AC&&master)master.gain.setTargetAtTime(0.0001,AC.currentTime,0.03);}
   else{audioInit();if(master)master.gain.setTargetAtTime(0.42,AC.currentTime,0.03);
-    if(phase!=='setend')bgmStart(phase==='play'?'play':'title');sUi();}
+    if(phase!=='setend')bgmStart(phase==='play'?'play':'title',true);sUi();}
 };
 
 /* ---------- 遊んだ人数（共有カウンタ） ---------- */
@@ -2038,12 +2122,12 @@ function swapToDisplay(){
   const state={fishes:fishes.map(f=>({kind:f.kind,x:f.x,y:f.y,ang:f.ang,state:f.state,owner:f.owner,bond:f.bond})),
     players:players.map(p=>({anchor:p.anchor,magnet:p.magnet,guarding:p.guarding,mustCatch:p.mustCatch,
       carryIdx:p.carry?fishes.indexOf(p.carry):-1,carry2Idx:p.carry2?fishes.indexOf(p.carry2):-1,
-      score:p.score,total:p.total,stun:p.stun,z:p.z,bite:p.bite,
+      score:p.score,total:p.total,stun:p.stun,tangleGrace:p.tangleGrace||0,tangleWith:p.tangleWith==null?-1:p.tangleWith,z:p.z,bite:p.bite,
       biteFishIdx:p.biteFish?fishes.indexOf(p.biteFish):-1}))};
   const disp=FishingOnline.toDisplayState(state,mySeat,seatChoice);
   disp.players.forEach((dp,i)=>{
     const src=state.players[(mySeat+i)%4];
-    dp.z=src.z;dp.stun=src.stun;dp.bite=src.bite;
+    dp.z=src.z;dp.stun=src.stun;dp.tangleGrace=src.tangleGrace;dp.tangleWith=src.tangleWith>=0?(src.tangleWith-mySeat+4)%4:-1;dp.bite=src.bite;
     dp.biteFish=src.biteFishIdx>=0?disp.fishes[src.biteFishIdx]:null;
     dp.magnet.px=dp.magnet.x;dp.magnet.py=dp.magnet.y;
   });
@@ -2256,7 +2340,7 @@ function applyRemoteInput(seat,input){
   else if(!input.guard&&p.guarding){p.guarding=false;p.mustCatch=true;}
   if(input.downEdge){
     if(p.guarding){p.guarding=false;p.mustCatch=true;}
-    if(!p.carry&&!p.carry2&&input.mx!=null){
+    if(!p.carry&&!p.carry2&&p.stun<=0&&input.mx!=null){ // 絡まり中はワープ禁止
       const jump=Math.hypot(input.mx-p.magnet.x,input.my-p.magnet.y);
       p.anchor.x=input.x;p.anchor.y=input.y;p.anchorTarget.x=input.x;p.anchorTarget.y=input.y;
       p.magnet.x=clamp(input.mx,18,W-18);p.magnet.y=clamp(input.my,18,H-18);
@@ -2312,7 +2396,7 @@ function applySnapshotState(cur,alpha){
     p.anchor.x=lerp(pp.anchor.x,sp.anchor.x);p.anchor.y=lerp(pp.anchor.y,sp.anchor.y);
     p.magnet.x=lerp(pp.magnet.x,sp.magnet.x);p.magnet.y=lerp(pp.magnet.y,sp.magnet.y);
     p.magnet.px=p.magnet.x;p.magnet.py=p.magnet.y;
-    p.guarding=sp.guarding;p.mustCatch=sp.mustCatch;p.stun=sp.stun;p.z=sp.z;
+    p.guarding=sp.guarding;p.mustCatch=sp.mustCatch;p.stun=sp.stun;p.tangleGrace=sp.tangleGrace||0;p.tangleWith=sp.tangleWith==null?-1:sp.tangleWith;p.z=sp.z;
     p.score=sp.score;p.total=sp.total;p.bite=sp.bite;
     p.carry=sp.carryIdx>=0?fishes[sp.carryIdx]:null;
     p.carry2=sp.carry2Idx>=0?fishes[sp.carry2Idx]:null;
@@ -2371,13 +2455,13 @@ function guestStep(dt){
 function stepPredict(dt){
   const m=predict.magnet;
   const adx=pointer.x-predict.anchor.x,ady=(pointer.y+fingerOffset)-predict.anchor.y,ad=Math.hypot(adx,ady);
-  const maxMove=1e9;
+  const maxMove=(players[mySeat]&&players[mySeat].stun>0)?240*dt:1e9; // 絡まり中は予測竿先もゆっくり（ホストと揃える）
   if(ad>maxMove){predict.anchor.x+=adx/ad*maxMove;predict.anchor.y+=ady/ad*maxMove;}
   else{predict.anchor.x=pointer.x;predict.anchor.y=pointer.y+fingerOffset;}
   const sub=3,sdt=dt/sub;
   for(let s=0;s<sub;s++){
     const vx=(m.x-m.px)*0.992,vy=(m.y-m.py)*0.992;
-    m.px=m.x;m.py=m.y;m.x+=vx;m.y+=vy+2500*sdt*sdt;
+    m.px=m.x;m.py=m.y;m.x+=vx;m.y+=vy+((players[mySeat]&&players[mySeat].stun>0)?500:2500)*sdt*sdt; // 絡まり中はホストと同じ鈍さ
     for(let it=0;it<3;it++){
       const dx=m.x-predict.anchor.x,dy=m.y-predict.anchor.y;
       let ang=Math.atan2(dx,dy);ang=clamp(ang,-0.95,0.95);
@@ -2401,12 +2485,13 @@ function playGuestEvents(events){
     else if(ev.type==='wipe'){sWipe(ev.seat);
       toast(isMeSeat(ev.seat)?'💥 黒2匹！バケツ全滅！':'💥 '+nameOf(ev.seat)+'のバケツ全滅！',2000);}
     else if(ev.type==='tangle'){if(isMeSeat(ev.seat)||isMeSeat(ev.seat2)){sTangle();toast('🌀 糸がからまった！',1000);}}
+    else if(ev.type==='untangle'){if(isMeSeat(ev.seat)||isMeSeat(ev.seat2)){sUntangle();toast('✨ ほどけた！',800);}}
   }
   if(guestSeenEv.size>300)guestSeenEv=new Set([...guestSeenEv].slice(-120));
   updateHud();
 }
 function showGuestResult(result){
-  phase='setend';bgmStop();localResult=result;
+  phase='setend';bgmStop();players.forEach(p=>{p.stun=0;p.tangleGrace=0;p.tangleWith=-1;});localResult=result;
   result.lines.forEach(l=>{if(players[l.i]){players[l.i].score=l.s;players[l.i].total=l.total;}});
   $('resultTitle').textContent=result.final?'🏆 最終結果':'セット'+result.setNo+' 結果';
   $('resultList').innerHTML=(result.reason?`<div style="font-size:15px;margin-bottom:8px">${escapeHtml(result.reason)}</div>`:'')+
@@ -2458,7 +2543,7 @@ function onPromoted(lastSnapshot){
         p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:((ri&&ri.pref)||'BL')):{x:0,y:1};
         p.lineLen=isMeSeat(p.i)?lineLen:((ri&&ri.lineLen)||p.lineLen||132);
         if(isMeSeat(p.i))p.leverDown=leverDown;});
-      if(phase==='play')bgmStart('play');
+      if(phase==='play')bgmStart('play',true);
       if(phase==='setend'&&localResult){showGuestResult(localResult);
         NET.rematch=[false,false,false,false];rematchFlags=NET.rematch.slice();
         $('nextBtn').disabled=false;
