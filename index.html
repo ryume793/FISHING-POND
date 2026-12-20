@@ -44,6 +44,8 @@ button{font-family:inherit;font-weight:800;border:none;border-radius:999px;curso
 @media (max-width:360px){#guardBtn{font-size:13px}}
 #leverBtn{flex:1.2;white-space:nowrap;padding:14px 16px;min-width:132px;font-size:19px;min-height:56px;background:#315f7d;color:#fff;box-shadow:0 4px 0 #1d3d52}
 #leverBtn.up{background:#ffd94d;color:#5a3a00;box-shadow:0 4px 0 #b7950b}
+#leverBtn.release{background:#e07b2a;color:#fff;box-shadow:0 4px 0 #9a4f14}
+#leverBtn.cool{opacity:.55}
 #soundBtn{padding:11px 16px;font-size:16px;background:rgba(46,26,10,.6);color:#fff8ec;border:2px solid rgba(255,232,190,.4)}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(30,18,6,.9);padding:10px 18px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none;z-index:5;text-align:center}
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;background:linear-gradient(180deg,rgba(16,52,66,.96),rgba(10,36,48,.96));z-index:10;padding:18px;text-align:center;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
@@ -136,7 +138,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 <canvas id="cv"></canvas><div id="toast"></div>
 <div class="overlay" id="titleOv">
 <h1 class="gameTitle" lang="en">FISHING POND</h1>
-<div class="sub">指の約3cm下に竿先と糸が出ます。<br>最初は磁石が上がっています。<br>「⬇ 下げる」で釣れて、そーっと運んで魚をタップ！</div>
+<div class="sub">指の約3cm下に竿先と糸が出ます。<br>最初は磁石が上がっています。<br>「⬇ 下げる」で釣ると自動で上がります。<br>そーっと運んで魚をタップ！</div>
 <div class="fishline"><span>⚫黒 ★ 10点</span><span>⚪白 ★★ 5点</span><span>🔵青 ★★★ 10点</span><span>🟡黄 ★★★★ 15点</span><span>🔴赤 ★★★★★ 20点</span><span>👑ぬし 50点</span></div>
 <div class="row" id="seatRow"><span class="rowlabel">あなたの席</span><div class="seatGrid" id="seatGrid"><button class="seatBtn" data-seat="TL"><span class="bdot"></span>↖ 左上</button><button class="seatBtn" data-seat="TR"><span class="bdot"></span>↗ 右上</button><button class="seatBtn" data-seat="BL"><span class="bdot"></span>↙ 左下</button><button class="seatBtn" data-seat="BR"><span class="bdot"></span>↘ 右下</button></div></div>
 <div class="row" id="modeRow"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
@@ -144,10 +146,11 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 <button class="big" id="startBtn">タップして釣り開始！</button>
 <button class="big sub2" id="onlineBtn">🌐 オンラインで対戦</button>
 <div class="how"><b>あそびかた</b><br>
-・指の約3cm下に竿先と糸の接続部が出て、そこから糸が垂れます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>開始時は磁石が上がっています</b>。<b>「⬇ 下げる」</b>を押すと釣れて、<b>「⬆ 上げる」</b>で黒の上を通れます。上げ下げボタンは竿を動かしたまま、もう一方の指でも押せます。<br>
+・指の約3cm下に竿先と糸の接続部が出て、そこから糸が垂れます。最上の魚にも届きます。速く動かして止めると糸が揺れます。<b>開始時は磁石が上がっています</b>。<b>「⬇ 下げる」</b>を押すと釣れて、<b>釣れたら自動で上がり、ボタンは「🐟 魚を外す」に変わります</b>。魚がいない時は「⬆ 上げる」で黒の上を通れます。ボタンは竿を動かしたまま、もう一方の指でも押せます。<br>
 ・池の魚は固定です（泳ぎません）。<b>青・黄・赤・ぬしは、しっぽ側から頭の向きへゆっくり動かすと食いつきます</b>。運ぶときもゆっくりなら外れにくいよ。<br>
-・魚の口先にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>魚をタップ</b>すると入ります（下へ引っぱっても入ります）。<br>
+・魚の口先にそっと当てるとくっつきます。自分のバケツの上まで運び、<b>魚をタップ</b>すると入ります（下へ引っぱっても、バケツの上で<b>外しても入ります</b>。池の上で外すと池に戻ります）。<br>
 ・両隣のバケツから<b>横取り</b>できます。黒い魚がじゃまをしている所は、回り込んで狙おう。<br>
+・運んでいる時に<b>糸が絡まると、魚が落ちてしまいます</b>（バケツの上なら入ります）。<br>
 ・「🛡 ブロック！」で自分のバケツを守れるよ。池に出たら、魚を1匹入れるまで次は使えないよ。<br>
 ・自分のバケツの魚は<b>スワイプ</b>で並べ替えできます。黒を入口側に置くと守りになります。<br>
 ・黒2匹で全滅。同色4匹か5種類で即終了＋<b>ボーナス50点</b>。<br>
@@ -178,7 +181,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 </div>
 <div class="overlay hidden" id="resultOv"><h1 id="resultTitle">結果</h1><div id="resultList"></div><div id="rematchInfo"></div><button class="big" id="nextBtn">つぎへ</button><button class="chip" id="leaveBtn" style="display:none">部屋を出る</button></div>
 </div>
-<div id="bar"><button id="guardBtn" disabled aria-pressed="false" aria-label="ブロック！自分のバケツを守る"><span class="ic">🛡 </span><span class="lb">ブロック！</span></button><button id="leverBtn" aria-pressed="true" title="磁石の上げ下げ切替">⬇ 下げる</button><button id="soundBtn">🔊</button></div>
+<div id="bar"><button id="guardBtn" disabled aria-pressed="false" aria-label="ブロック！自分のバケツを守る"><span class="ic">🛡 </span><span class="lb">ブロック！</span></button><button id="leverBtn" aria-pressed="true" title="磁石の上げ下げ／魚を外す">⬇ 下げる</button><button id="soundBtn">🔊</button></div>
 <canvas id="rodCv"></canvas>
 </div>
 <script>
@@ -267,7 +270,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       vx: clamp(Math.round(inp.vx || 0), -3000, 3000),
       vy: clamp(Math.round(inp.vy || 0), -3000, 3000),
       down: !!inp.down, downEdge: !!inp.downEdge, leverDeposit: !!inp.leverDeposit,
-      tapDeposit: !!inp.tapDeposit,
+      tapDeposit: !!inp.tapDeposit, releaseFish: !!inp.releaseFish,
       pref: Object.prototype.hasOwnProperty.call(SEAT_PREF_INDEX, inp.pref) ? inp.pref : 'TL', // 表示席4値(重力方向の算出用)。'__proto__'等はTL
       lever: inp.lever === true, // 欠落・不正値は上げ扱い（開始時上げと揃える）
       guard: !!inp.guard, pull: clamp(Math.round(inp.pull || 0), 0, 300),
@@ -314,7 +317,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       fish: s.fishes.map(f => [
         KIND_KEYS.indexOf(f.kind), Math.round(f.x), Math.round(f.y),
         Math.round(f.ang * 100), FISH_STATE[f.state] != null ? FISH_STATE[f.state] : 0,
-        f.owner, Math.round((f.bond == null ? 1 : f.bond) * 100)]),
+        f.owner, Math.round((f.bond == null ? 1 : f.bond) * 100), (f.carryFrom == null ? -1 : f.carryFrom) + 1]),
       pl: s.players.map(p => [
         Math.round(p.anchor.x), Math.round(p.anchor.y),
         Math.round(p.magnet.x), Math.round(p.magnet.y),
@@ -336,7 +339,8 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
       seq: snap.seq, phase: snap.phase, setNo: snap.setNo, setTotal: snap.setTotal || 1, timeLeft: snap.t / 10,
       fishes: snap.fish.map(a => ({
         kind: KIND_KEYS[a[0]] || 'white', x: a[1], y: a[2], ang: a[3] / 100,
-        state: stateNames[a[4]] || 'pond', owner: a[5], bond: a[6] / 100 })),
+        state: stateNames[a[4]] || 'pond', owner: a[5], bond: a[6] / 100,
+        carryFrom: (a[7] >= 1 && a[7] <= 4) ? a[7] - 1 : -1 })),
       players: snap.pl.map(a => ({
         anchor: { x: a[0], y: a[1] }, magnet: { x: a[2], y: a[3] },
         guarding: !!a[4], mustCatch: !!a[5], carryIdx: a[6], carry2Idx: a[7],
@@ -448,6 +452,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
         input.downEdge = !!(input.downEdge || this._pendingInput.downEdge);
         input.leverDeposit = !!(input.leverDeposit || this._pendingInput.leverDeposit);
         input.tapDeposit = !!(input.tapDeposit || this._pendingInput.tapDeposit);
+        input.releaseFish = !!(input.releaseFish || this._pendingInput.releaseFish);
       }
       this._pendingInput = input;
       if (this._inputTimer) return;
@@ -714,7 +719,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
         const now = Date.now();
         const input = sanitizeInput(msg.input);
         /* 立ち上がりフラグ（投入・竿置き直し）は間引きで消さない */
-        const hasEdge = input && (input.downEdge || input.leverDeposit || input.tapDeposit);
+        const hasEdge = input && (input.downEdge || input.leverDeposit || input.tapDeposit || input.releaseFish);
         if (!hasEdge && now - (this._lastInputAt[msg.seat] || 0) < 30) return;  // レート制限
         this._lastInputAt[msg.seat] = now;
         if (input && this.cb.onInput) this.cb.onInput(msg.seat, input);
@@ -775,7 +780,8 @@ let online=false,NET=null,mySeat=0,humanSeats=new Set([0]),rosterNames={};
 let remoteInput=[null,null,null,null],remoteSeq=[0,0,0,0],eventQueue=[],evSeq=0,onlineStarted=false;
 let snapPrev=null,snapCur=null,snapCurAt=0,guestSeenEv=new Set(),shownResultKey='';
 let rematchFlags=[false,false,false,false],localResult=null,snapAcc=0,createRetries=0;
-let localGuard=false,localGuardAt=-1e9,pendingLeverDeposit=false,pendingTapDeposit=false,lastLocalDepositAt=-9,predict=null,hostStartSnapSkip=false,inputSeq=0;
+let localGuard=false,localGuardAt=-1e9,pendingLeverDeposit=false,pendingTapDeposit=false,pendingReleaseFish=false,lastLocalDepositAt=-9,predict=null,hostStartSnapSkip=false,inputSeq=0;
+let guestCarrySeenAt=-1e9,guestReleaseLock=false,guestReleaseLockAt=-1e9,guestLastReleaseAt=-1e9,guestCarryIdx=-1;
 const isMeSeat=i=>i===mySeat;
 /* 人間の重力は「その人の画面の下向き」を正規座標へ変換したもの。
    正規座標の+Y固定だと回転席のゲストだけ糸が横に垂れてしまう。CPUは従来どおり+Y。 */
@@ -913,7 +919,7 @@ function newPlayer(i){
     magnet:{x:b.x,y:b.y,px:b.x,py:b.y,vx:0,vy:0},
     target:{x:b.x,y:b.y},carry:null,carry2:null,guarding:false,mustCatch:false,
     stun:0,tangleGrace:0,tangleWith:-1,swing:0,speed:0,speedSmooth:0,accel:0,z:human?1:0,zVel:0,zSnap:human?1:0,attachTarget:null,attachT:0,attachCooldown:0,bite:0,biteFish:null,
-    ai:{state:'idle',fish:null,t:0,guardT:0,ex:0,ey:0}};
+    attachAt:-9,lastReleaseAt:-9,lastDepositAt:-9,ai:{state:'idle',fish:null,t:0,guardT:0,ex:0,ey:0}};
 }
 function placePondFish(f,thorough=false){
   /* 空きが無くても既存の固定魚は動かさない。一番空いた候補へ置く */
@@ -979,14 +985,14 @@ function separatePond(iter=8){
 function startSet(){
   remoteSeq=[0,0,0,0];
   applySeat();resetFish();eventQueue=[];localResult=null;shownResultKey='';
-  leverDown=false;localGuard=false;predict=null;updateLever(); // 開始時は針（磁石）上げ
+  leverDown=false;localGuard=false;predict=null;pendingReleaseFish=false;guestReleaseLock=false;guestCarryIdx=-1;updateLever(); // 開始時は針（磁石）上げ
   for(const p of players){
     p.human=humanSeats.has(p.i);
     p.lineLen=p.human?(isMeSeat(p.i)?lineLen:(p.lineLen||132)):lineLen;
     p.leverDown=false;p.z=p.human?1:0;p.zVel=0;p.zSnap=p.z;p.inputDown=false;p.inputMode=null;p.pull=0;
     p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:'TL'):{x:0,y:1};
     p.bucket=BUCKETS[p.i];p.score=0;p.carry=null;p.carry2=null;p.guarding=false;
-    p.mustCatch=false;p.stun=0;p.tangleGrace=0;p.tangleWith=-1;p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;p.attachCooldown=0;
+    p.mustCatch=false;p.stun=0;p.tangleGrace=0;p.tangleWith=-1;p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;p.attachCooldown=0;p.attachAt=-9;p.lastReleaseAt=-9;p.lastDepositAt=-9;
     p.anchor.x=p.bucket.x-p.grav.x*p.lineLen;p.anchor.y=p.bucket.y-p.grav.y*p.lineLen;p.anchorTarget.x=p.anchor.x;p.anchorTarget.y=p.anchor.y;
     p.inputAnchor.x=p.anchor.x;p.inputAnchor.y=p.anchor.y;
     p.magnet.x=p.bucket.x;p.magnet.y=p.bucket.y;p.magnet.px=p.bucket.x;p.magnet.py=p.bucket.y;
@@ -1123,9 +1129,10 @@ function tapDeposit(){
   const me=players[mySeat];if(!me||!me.carry)return;
   if(performance.now()/1000-lastLocalDepositAt<0.5)return; // 連打・ゲスト二重送信防止
   if(soundOn)audioInit();
-  if(online&&NET&&!NET.isHost){pendingTapDeposit=true;sendLocalInput(false);return;}
+  if(online&&NET&&!NET.isHost){pendingTapDeposit=true;lastLocalDepositAt=performance.now()/1000;sendLocalInput(false);return;}
   const f=me.carry;me.carry=null;deposit(me,f,me.i);
-  if(me.carry2){me.carry=me.carry2;me.carry2=null;}
+  if(me.carry2){me.carry=me.carry2;me.carry2=null;me.attachAt=elapsed;}
+  updateLever();
 }
 stageEl.addEventListener('pointerdown',e=>{
   if(phase!=='play')return;
@@ -1279,16 +1286,69 @@ document.querySelectorAll('#cpuRow .chip,#lobbyCpuRow .chip').forEach(b=>b.oncli
   cpuLv=+b.dataset.cpu;syncSettingChips();
   if(online&&NET&&NET.isHost)NET.setSettings({mode,cpuLv});
 });
+function leverMode(){
+  const me=players[mySeat];
+  if(phase==='play'&&me&&me.carry)return 'release';
+  return leverDown?'up':'down';
+}
+function leverCooling(){
+  const me=players[mySeat];if(!me||!me.carry)return false;
+  if(online&&NET&&!NET.isHost){
+    if(guestReleaseLock&&performance.now()-guestReleaseLockAt<1500)return true;
+    if(performance.now()-guestLastReleaseAt<500)return true;
+    if(performance.now()-guestCarrySeenAt<400)return true;
+    if(performance.now()/1000-lastLocalDepositAt<0.5)return true;
+    return false;
+  }
+  return elapsed-(me.attachAt??-9)<0.4||elapsed-(me.lastDepositAt??-9)<0.5||elapsed-(me.lastReleaseAt??-9)<0.5;
+}
+let _leverSig='';
 function updateLever(){
-  const b=$('leverBtn');
-  b.textContent=leverDown?'⬆ 上げる':'⬇ 下げる'; // 押したときの動作を表示
-  b.classList.toggle('up',!leverDown);
-  b.setAttribute('aria-pressed',String(!leverDown));
+  const b=$('leverBtn'),mode=leverMode(),cool=mode==='release'&&leverCooling();
+  const sig=mode+'|'+cool;
+  if(sig===_leverSig)return;_leverSig=sig;
+  if(mode==='release'){
+    b.textContent='🐟 魚を外す';
+    b.classList.remove('up');b.classList.add('release');
+    b.setAttribute('aria-label','魚を外す（バケツの上では入ります）');
+    b.setAttribute('aria-pressed','false');
+  }else{
+    b.textContent=leverDown?'⬆ 上げる':'⬇ 下げる'; // 押したときの動作を表示
+    b.classList.toggle('up',!leverDown);b.classList.remove('release');
+    b.setAttribute('aria-label','磁石の上げ下げ切替');
+    b.setAttribute('aria-pressed',String(!leverDown));
+  }
+  b.classList.toggle('cool',cool);
+}
+function releaseFishAction(p){ // ホスト/オフライン権威側。carryをその場に落とす
+  if(!p||!p.carry||phase!=='play')return false;
+  if(elapsed-(p.attachAt??-9)<0.4)return false; // 釣れた直後の誤爆防止
+  if(elapsed-(p.lastDepositAt??-9)<0.5)return false;
+  if(elapsed-(p.lastReleaseAt??-9)<0.5)return false;
+  const f=p.carry;p.carry=null;p.lastReleaseAt=elapsed;
+  p.leverDown=false;if(isMeSeat(p.i))leverDown=false;
+  const result=dropFish(p,f,'release');
+  if(p.carry2){p.carry=p.carry2;p.carry2=null;p.attachAt=elapsed;}
+  if(isMeSeat(p.i)){
+    if(result==='deposit-source')toast('🐟 元のバケツに戻した',1100);
+    else if(result==='pond'&&dist(p.magnet,POND)>=POND.r)toast('🐟 池に戻した',1100);
+  }
+  updateLever();updateHud();
+  return true;
 }
 function toggleLever(){
   if(phase!=='play')return;
+  const me=players[mySeat];
+  if(leverMode()==='release'){ // 表示が「外す」の時は外すだけ。再解釈しない
+    if(leverCooling())return;
+    if(online&&NET&&!NET.isHost){
+      pendingReleaseFish=true;guestReleaseLock=true;guestReleaseLockAt=performance.now();guestLastReleaseAt=performance.now();updateLever();
+      sendLocalInput(false);return;
+    }
+    releaseFishAction(me);return;
+  }
   leverDown=!leverDown;updateLever();sLever(leverDown);
-  const me=players[mySeat];if(me)me.leverDown=leverDown;
+  if(me)me.leverDown=leverDown;
   FPEvents.emit('lever',{down:leverDown});
   if(online&&NET&&!NET.isHost){
     if(leverDown&&phase==='play')pendingLeverDeposit=true;
@@ -1366,7 +1426,8 @@ function stepMagnet(p,dt){
   {const dec=Math.max(0,1-dt*9);
    if(isMeSeat(p.i)){pointer.vx*=dec;pointer.vy*=dec;}
    if(p.human){p.inputVel.x*=dec;p.inputVel.y*=dec;}} // ゲストが止めても食いつき速度が残らない
-  const zTarget=p.human?(p.leverDown?0:1):(p.carry?1:0);
+  if(p.carry)p.leverDown=false; // 不変条件: 運搬中は必ず針上げ
+  const zTarget=p.carry?1:(p.human?(p.leverDown?0:1):0);
   stepZ(p,zTarget,dt);
   if(p.tangleGrace>0)p.tangleGrace=Math.max(0,p.tangleGrace-dt);
   if(p.stun>0){p.stun-=dt;
@@ -1511,7 +1572,7 @@ function tryAttach(p,dt){
   best.state='carry';best.owner=p.i;best.bond=1;best.carryFrom=wasBucket?from:-1;DBG.attach++;if(wasBucket)DBG.steal++;
   FPEvents.emit('attach',{player:p.i,kind:best.kind,steal:wasBucket,from:wasBucket?from:null});
   pushEvent(wasBucket?'steal':'attach',p.i,wasBucket?from:-1,best.kind);
-  p.carry=best;sAttach(best.kind,p.i,wasBucket,wasBucket?from:-1);
+  p.carry=best;p.attachAt=elapsed;p.leverDown=false;if(isMeSeat(p.i)){leverDown=false;updateLever();}sAttach(best.kind,p.i,wasBucket,wasBucket?from:-1);
   if(wasBucket){
     if(isMeSeat(p.i))toast(`😏 ${nameOf(from)}から横取り！`);
     else if(isMeSeat(from))toast(`😱 ${nameOf(p.i)}に横取りされた！`);
@@ -1524,19 +1585,24 @@ function tryAttach(p,dt){
   }
 }
 function dropFish(p,f,reason){
-  const m=p.magnet;
-  for(let i=0;i<4;i++)if(inBucket(m.x,m.y,i)){
+  const m=p.magnet,wide=reason==='release'; // 意図して外す時だけ投入と同じ広い判定
+  for(let i=0;i<4;i++){
+    const hit=(wide&&(i===p.i||f.carryFrom===i))
+      ?(dist(m,BUCKETS[i])<BUCKET_R+18||dist(f,BUCKETS[i])<BUCKET_R+30)
+      :inBucket(m.x,m.y,i);
+    if(!hit)continue;
     // 原作: 池から相手バケツの上へ運んで落とす献上は不可（横取り元へ戻る場合のみ可）
     if(i!==p.i&&f.carryFrom!==i)break;
-    deposit(p,f,i);return;
+    deposit(p,f,i);return i===p.i?'deposit-own':'deposit-source';
   }
   f.state='pond';f.owner=-1;DBG.drop++;
   f.ang=Math.random()*Math.PI*2;
   placePondNear(f,m.x,m.y+24); // 他の固定魚は動かさず、空き場所へ置く
-  FPEvents.emit('drop',{player:p.i,kind:f.kind});
-  pushEvent('drop',p.i,-1,f.kind);
+  FPEvents.emit('drop',{player:p.i,kind:f.kind,reason:reason||'detach'});
+  pushEvent('drop',p.i,reason==='tangle'?-2:reason==='release'?-3:-1,f.kind);
   if(isMeSeat(p.i)&&reason==='detach')toast('💦 外れて落ちた！',900);
   sSplash(p.i);
+  return 'pond';
 }
 function placePondNear(f,nx,ny){
   const max=POND.r-fishLen(f)*0.54;
@@ -1604,7 +1670,7 @@ function stepCarry(p,dt){
     if(isMeSeat(p.i)&&f.bond<0.35)sStress(f.bond);
     if(f.bond<=0){
       p[key]=null;dropFish(p,f,'detach');
-      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
+      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;p.attachAt=elapsed;}
       continue;
     }
     // 自バケツ投入は「上まで運んで下へ引っぱる」
@@ -1623,7 +1689,7 @@ function stepCarry(p,dt){
     }
     if(pullDeposit){
       p[key]=null;p.pull=0;if(isMeSeat(p.i))pointer.pull=0;deposit(p,f,p.i);
-      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;}
+      if(key==='carry'&&p.carry2){p.carry=p.carry2;p.carry2=null;p.attachAt=elapsed;}
     }
   }
 }
@@ -1638,7 +1704,19 @@ function stepTangle(dt){
       pa.tangleWith=b;pb.tangleWith=a;
       for(const p of [pa,pb]){p.attachTarget=null;p.attachT=0;p.bite=0;p.biteFish=null;}
       pushEvent('tangle',a,b,null,b);
-      if(isMeSeat(a)||isMeSeat(b)){toast('🌀 糸がからまった！',1000);sTangle();}
+      const meDropped=(isMeSeat(a)&&!!pa.carry)||(isMeSeat(b)&&!!pb.carry);
+      if(isMeSeat(a)||isMeSeat(b)){toast(meDropped?'🌀 絡まって魚が落ちた！':'🌀 糸がからまった！',1100);sTangle();}
+      // 運搬中に絡まったら魚は全部落ちる（両者・carry2含む、席順に処理）
+      for(const p of [pa,pb]){
+        for(const key of ['carry','carry2']){
+          if(phase!=='play')break; // ボーナスで終了したら残りは処理しない
+          const f=p[key];if(!f)continue;
+          p[key]=null;p.leverDown=false;if(isMeSeat(p.i))leverDown=false;
+          dropFish(p,f,'tangle');
+        }
+        if(phase!=='play')break;
+      }
+      updateLever();
     }
   }
 }
@@ -2104,7 +2182,7 @@ function draw(){
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(0.033,(t-lastT)/1000||0.016);lastT=t;
-  step(dt);draw();
+  step(dt);updateLever();draw();
 }
 function step(dt){
   elapsed+=dt;
@@ -2265,16 +2343,40 @@ function sBonus(mine=true){ // ボーナス達成は通常勝利より一段大�
   if(mine)[60,64,67].forEach(m=>tone(m,0.9,{type:'sine',vol:0.05,when:0.62,lp:1600}));
   noiseHit(0.5,{vol:mine?0.05:0.03,when:0.35,freq:900,sweepTo:1600,q:0.5}); // 水しぶきの歓声代わり
 }
-/* --- BGM: 8小節・64ステップ。 本編はステップ0.3125秒＝20.0秒ループ（♩96）。
+/* --- BGM: 8小節・64ステップ。本編はステップ0.3125秒＝20.0秒ループ（♩96）。
    周回ごとに段階S0〜S8が上がり、音楽でも時間を感じる（本人指示 2026-12-20）。
-   テンポは上げない。体感の加速は裏拍・16分ゴーストで出す。 --- */
-const CHORDS=[{root:48,tones:[60,64,67]},{root:45,tones:[57,60,64]},
-              {root:41,tones:[53,57,60]},{root:43,tones:[55,59,62]}];
-const MEL=[ // 8分音符×64。null=休符。モチーフ→応答→高揚→回帰
-  76,null,79,null,81,79,76,null, 74,null,76,null,72,null,null,null,
-  77,null,81,null,79,76,74,null, 79,null,74,null,71,null,null,null,
-  76,null,79,null,81,79,84,null, 81,null,79,null,76,null,74,null,
-  77,76,74,72,74,null,71,null,   72,null,null,null,null,null,null,null];
+   明るく楽しく（本人指示 2026-12-20）: Cメジャーのまま進行・旋律・編成を差し替え、
+   S0〜S6は「楽しい」が増え、緊張はS7〜S8（G7のF）だけに寄せる。テンポは上げない。 --- */
+const CHORDS8=[ // | Cadd9 | Fmaj7 | C/E | G | Cadd9 | Fmaj7 | Am7 | G7 |
+ {root:48,bass4:55,bass6:60,approach:52,uke:[64,67,72,74],arp:[67,72],sparkle:84},
+ {root:41,bass4:48,bass6:53,approach:51,uke:[65,69,72,76],arp:[69,72],sparkle:84},
+ {root:52,bass4:48,bass6:55,approach:42,uke:[64,67,72,74],arp:[67,72],sparkle:81},
+ {root:43,bass4:50,bass6:55,approach:47,uke:[62,67,71,74],arp:[71,74],sparkle:79},
+ {root:48,bass4:55,bass6:60,approach:52,uke:[64,67,72,74],arp:[69,72],sparkle:84},
+ {root:41,bass4:48,bass6:53,approach:44,uke:[65,69,72,76],arp:[69,72],sparkle:84},
+ {root:45,bass4:52,bass6:57,approach:42,uke:[64,67,69,72],arp:[69,72],sparkle:81},
+ {root:43,bass4:50,bass6:55,approach:47,uke:[62,67,71,74],ukeTense:[62,65,71,74],arp:[71,74],sparkle:74}];
+const MEL=[ // 48音。裏拍ステップ3・7と小節末のアンティシペーションで跳ねる
+  76,null,79,81,null,79,76,79,   // Cadd9
+  81,null,84,81,null,77,79,81,   // Fmaj7
+  79,null,76,79,84,null,81,79,   // C/E
+  81,79,null,74,79,null,71,74,   // G
+  76,null,79,81,84,null,81,79,   // Cadd9
+  84,null,81,77,81,null,79,81,   // Fmaj7
+  76,null,79,81,null,76,72,76,   // Am7
+  74,null,71,74,79,null,74,71];  // G7（解決はループ頭E5へ）
+const bgmMarimba=(m,vol,at,pan=0)=>{ // 木琴/マリンバ: SEのpluckと同系統で短く乾いた音
+  tone(m,0.34,{type:'triangle',vol,at,pan,bus:bgmBus,lp:3000,atk:0.004});
+  tone(m+12,0.14,{type:'sine',vol:vol*0.16,at,pan,bus:bgmBus,lp:3000});
+  tone(m+24,0.07,{type:'sine',vol:vol*0.05,at,pan,bus:bgmBus,lp:3200});
+};
+const bgmUke=(notes,vol,at)=>{ // ウクレレ風ストラム: 4音を12msずつずらして下ろす。左寄せ
+  notes.forEach((m,i)=>tone(m,0.22,{type:'triangle',vol,at:at+i*0.012,pan:-0.12,bus:bgmBus,lp:2400,atk:0.003}));
+};
+const bgmBass=(m,vol,at,dur=0.5)=>{ // 跳ねる低音: 基音＋オクターブ倍音でスマホでも聞こえる
+  tone(m,dur,{type:'sine',vol,at,bus:bgmBus,lp:700});
+  tone(m+12,dur*0.8,{type:'triangle',vol:vol*0.38,at,bus:bgmBus,lp:900});
+};
 function bgmStage(step){ // 小節頭でのみ判定＝急に変わらない。土台は周回で決まり、セット内では下がらない
   if(bgmMode!=='play')return 0;
   const totalLoops=Math.max(1,(setSeconds||60)/20);       // 60秒→3周 / 3分→9周
@@ -2291,7 +2393,7 @@ function bgmStage(step){ // 小節頭でのみ判定＝急に変わらない。�
   return Math.min(8,base+overlay);
 }
 function scheduleStep(step,at){
-  const bar=Math.floor(step/8)%8,ch=CHORDS[bar%4],inBar=step%8,title=bgmMode==='title';
+  const bar=Math.floor(step/8)%8,ch=CHORDS8[bar],inBar=step%8,title=bgmMode==='title';
   if(inBar===0&&!title){ // 小節頭で段階更新。新規レイヤーは初小節60%で入る
     const lv=bgmStage(step);
     if(lv!==bgmLevel){bgmPrevLevel=bgmLevel;bgmLevel=lv;bgmLevelBar=Math.floor(step/8);}
@@ -2299,34 +2401,45 @@ function scheduleStep(step,at){
   const S=title?0:bgmLevel;
   const fade=th=>(S>=th&&bgmPrevLevel<th&&Math.floor(step/8)===bgmLevelBar)?0.6:1; // 入りの段差を和らげる
   const mel=MEL[step%64];
-  if(mel&&(!title||inBar%2===0)) // タイトルは同じ旋律を疎らに＝選択画面からテーマが耳に残る
-    tone(mel,0.5,{type:'triangle',vol:title?0.075:(S>=7?0.092:0.085),at,bus:bgmBus,lp:S>=7?3400:3000});
-  if(inBar===0||inBar===4) // 低音: 小節に2回、柔らかいサイン
-    tone(ch.root,1.1,{type:'sine',vol:title?0.10:0.13,at,bus:bgmBus,lp:700});
-  if(!title&&S>=1&&inBar%2===0) // S1 木魚の拍＝時間の刻み
-    noiseHit(0.05,{vol:0.014*fade(1),at,bus:bgmBus,freq:1500,q:1.6});
-  if(!title&&S>=2&&(inBar===2||inBar===6)) // S2 ハモリ
-    tone(ch.tones[1]+12,0.5,{type:'sine',vol:(S>=7?0.048:0.042)*fade(2),at,bus:bgmBus,lp:2200});
-  if(!title&&S>=3&&inBar%2===1) // S3 低音が歩く
-    tone(ch.root+7,0.4,{type:'sine',vol:0.070*fade(3),at,bus:bgmBus,lp:700});
-  if(!title&&S>=4) // S4 さざ波シェイカー
-    noiseHit(0.07,{vol:0.010*fade(4),at,bus:bgmBus,freq:3000,q:0.7,atk:0.02});
-  if(!title&&S>=5&&inBar%2===1) // S5 裏拍の木魚＝体感が速くなる
-    noiseHit(0.04,{vol:0.008*fade(5),at,bus:bgmBus,freq:1700,q:1.8});
-  if(!title&&S>=6){ // S6 アルペジオが次小節へ引っ張る
-    if(inBar===3)tone(ch.tones[2]+12,0.35,{type:'triangle',vol:0.032*fade(6),at,bus:bgmBus,lp:2800});
-    if(inBar===7)tone(ch.tones[0]+24,0.35,{type:'triangle',vol:0.026*fade(6),at,bus:bgmBus,lp:2800});
+  if(mel)bgmMarimba(mel,mel>=84?(title?0.052:0.064):(title?0.062:0.078),at); // タイトルも間引かず全音
+  // ベース: 短く跳ねる（タイトルは跳ねなし）
+  if(inBar===0)bgmBass(ch.root,title?0.088:0.105,at,0.55);
+  if(inBar===4)bgmBass(ch.bass4,title?0.072:0.089,at,0.45);
+  if(!title&&inBar===6)bgmBass(ch.bass6,0.068,at,0.32);
+  // ウクレレ: 2・4拍ストラム（土台）。S7以降は第8小節だけG7ボイシング
+  if(inBar===2||inBar===6){
+    const tense=!title&&S>=7&&bar===7;
+    bgmUke(tense?ch.ukeTense:ch.uke,title?0.014:0.022,at);
   }
-  if(!title&&S>=7){ // S7 終止フィル（周回の終わりの予告。最後は休符の呼吸を残す）
-    const st=step%64;
-    if(st===59)tone(76,0.4,{type:'triangle',vol:0.070*fade(7),at,bus:bgmBus,lp:3000});
-    if(st===61)tone(79,0.4,{type:'triangle',vol:0.070*fade(7),at,bus:bgmBus,lp:3000});
+  if(title){
+    if(inBar===5)bgmMarimba(ch.arp[1],0.018,at,0.18); // 合いの手は1回だけ
+    if(step%64===24)tone(79,0.22,{type:'sine',vol:0.022,at,bus:bgmBus,lp:2600,slideTo:84}); // 上昇きらめき
+    return;
   }
-  if(!title&&S>=8){
-    if(bar>=4)noiseHit(0.05,{vol:0.006*fade(8),at:at-0.15625,bus:bgmBus,freq:3000,q:0.7,atk:0.015}); // 16分ゴースト（前ステップ側で先行配置）
-    if(bar===7&&inBar===4)tone(65,0.8,{type:'sine',vol:0.035*fade(8),at,bus:bgmBus,lp:2000}); // G7の7th＝緊張
+  if(S>=1&&(inBar===1||inBar===5)) // S1 合いの手アルペジオ（ウクレレ左と掛け合い）
+    bgmMarimba(ch.arp[inBar===1?0:1],0.026*fade(1),at,0.18);
+  if(S>=2&&(inBar===2||inBar===6)){ // S2 手拍子＝バックビート
+    noiseHit(0.08,{vol:0.018*fade(2),at,bus:bgmBus,freq:1700,q:1.0,atk:0.003,pan:0.08});
+    noiseHit(0.06,{vol:0.013*fade(2),at:at+0.018,bus:bgmBus,freq:1700,q:1.0,atk:0.003,pan:0.08});
   }
-  if(title&&step%32===24)tone(88,0.16,{type:'sine',vol:0.03,at,bus:bgmBus,slideTo:76}); // たまにしずく
+  if(S>=3){ // S3 ベースの駆動＋半音アプローチ
+    if(inBar===3)bgmBass(ch.bass4,0.045*fade(3),at,0.25);
+    if(inBar===7)bgmBass(ch.approach,0.050*fade(3),at,0.28);
+  }
+  if(S>=4&&inBar%2===1) // S4 シェイカーは裏拍のみ（連続ヒス廃止）
+    noiseHit(0.05,{vol:(inBar===7?0.009:0.007)*fade(4),at,bus:bgmBus,freq:2600,q:0.6,atk:0.015,pan:-0.15});
+  if(S>=5&&(inBar===3||inBar===7)) // S5 ミュート・ストラム「チャッ」
+    noiseHit(0.045,{vol:0.012*fade(5),at,bus:bgmBus,freq:1150,q:0.9,atk:0.003,pan:-0.12});
+  if(S>=6&&inBar===7) // S6 きらめき（小節ごとに左右交互）
+    bgmMarimba(ch.sparkle,(S>=8&&bar===7?0.026:0.020)*fade(6),at,bar%2?0.22:-0.22);
+  if(S>=7&&bar===7){ // S7 緊張の入口: G7のFが初めて鳴る
+    if(inBar===3||inBar===7)bgmUke(ch.ukeTense,0.018*fade(7),at);
+    if(inBar===7){noiseHit(0.08,{vol:0.018*fade(7),at,bus:bgmBus,freq:1700,q:1.0,atk:0.003,pan:0.08});
+      noiseHit(0.06,{vol:0.013*fade(7),at:at+0.018,bus:bgmBus,freq:1700,q:1.0,atk:0.003,pan:0.08});}
+    if(inBar===4)tone(65,0.7,{type:'sine',vol:(S>=8?0.038:0.030)*fade(7),at,bus:bgmBus,lp:2000});
+  }
+  if(S>=8&&bar>=4&&(inBar===3||inBar===7)) // S8 16分ゴースト（後半のみ間引き）
+    noiseHit(0.05,{vol:0.006*fade(8),at:at-0.15625,bus:bgmBus,freq:2600,q:0.7,atk:0.015,pan:-0.15});
 }
 function bgmStart(mode,resume){
   if(!AC||!soundOn)return;
@@ -2466,7 +2579,7 @@ function openOnline(invite){
 function cleanupOnline(){
   if(NET){try{NET.leave(true);}catch(e){}NET=null;}
   online=false;onlineStarted=false;mySeat=0;humanSeats=new Set([0]);rosterNames={};leverDown=false;updateLever();
-  remoteInput=[null,null,null,null];eventQueue=[];snapPrev=snapCur=null;predict=null;
+  remoteInput=[null,null,null,null];eventQueue=[];snapPrev=snapCur=null;predict=null;pendingReleaseFish=false;guestReleaseLock=false;guestCarryIdx=-1;
   rematchFlags=[false,false,false,false];localResult=null;phase='title';
   applySeat();players=[0,1,2,3].map(newPlayer);resetFish();buildHud();updateHud();
 }
@@ -2591,7 +2704,7 @@ function onNetStart(msg){
     rosterNames={};msg.roster.forEach(r=>rosterNames[r.seat]=r.name);}
   if(msg.settings){mode=msg.settings.mode||mode;cpuLv=msg.settings.cpuLv!=null?msg.settings.cpuLv:cpuLv;syncSettingChips();}
   if(mode==='quick'){setSeconds=60;setTotal=1;}else{setSeconds=180;setTotal=3;}
-  setNo=1;timeLeft=setSeconds;phase='play';leverDown=false;localGuard=false;predict=null; // 開始時は針上げ
+  setNo=1;timeLeft=setSeconds;phase='play';leverDown=false;localGuard=false;predict=null;pendingReleaseFish=false;guestReleaseLock=false;guestCarryIdx=-1; // 開始時は針上げ
   snapPrev=snapCur=null;guestSeenEv=new Set();shownResultKey='';
   applySeat();players=[0,1,2,3].map(newPlayer);
   resetFish();
@@ -2617,20 +2730,20 @@ function collectLocalInput(downEdge){
   }
   return {x:anchorC.x,y:anchorC.y,mx:magnetC.x,my:magnetC.y,vx:velC.x,vy:velC.y,
     down:pointer.down&&inputMode==='fish',downEdge:!!downEdge,
-    lever:leverDown,leverDeposit:pendingLeverDeposit,tapDeposit:pendingTapDeposit,guard:localGuard,
+    lever:leverDown,leverDeposit:pendingLeverDeposit,tapDeposit:pendingTapDeposit,releaseFish:pendingReleaseFish,guard:localGuard,
     pull:pointer.pull,lineLen,pref:seatChoice,arrange,seq:++inputSeq};
 }
 function sendLocalInput(downEdge){
   if(!NET||NET.isHost)return;
   NET.sendInput(collectLocalInput(downEdge));
-  pendingLeverDeposit=false;pendingTapDeposit=false;
+  pendingLeverDeposit=false;pendingTapDeposit=false;pendingReleaseFish=false;
 }
 function applyRemoteInput(seat,input){
   if(input.seq&&input.seq<=remoteSeq[seat])return; // 遅れて届いた古い入力で上げ下げを巻き戻さない
   if(input.seq)remoteSeq[seat]=input.seq;
   remoteInput[seat]=input;
   const p=players[seat];if(!p||phase!=='play')return;
-  p.human=true;p.lineLen=input.lineLen;p.leverDown=input.lever;p.grav=gravityForSeat(seat,input.pref);
+  p.human=true;p.lineLen=input.lineLen;p.leverDown=p.carry?false:input.lever;p.grav=gravityForSeat(seat,input.pref); // 運搬中は針上げ強制
   p.inputDown=input.down;p.inputMode=input.down?'fish':p.inputMode;
   if(!input.down)p.inputMode=null;
   p.inputAnchor.x=input.x;p.inputAnchor.y=input.y;
@@ -2655,14 +2768,17 @@ function applyRemoteInput(seat,input){
       f.x=input.arrange.x;f.y=input.arrange.y;resolveBucket(seat,f);
     }
   }
-  if(input.leverDeposit&&input.lever&&p.carry&&elapsed-(p.lastDepositAt||-9)>0.5&&dist(p.magnet,p.bucket)<BUCKET_R+18){
-    const f=p.carry;p.carry=null;deposit(p,f,p.i);
-    if(p.carry2){p.carry=p.carry2;p.carry2=null;}
-  }
+  // 運搬アクションは最大1つだけ（フラグ同居でもcarry2まで連鎖しない）
+  let acted=false;
   if(input.tapDeposit&&p.carry&&elapsed-(p.lastDepositAt||-9)>0.5&&(dist(p.magnet,p.bucket)<BUCKET_R+18||dist(p.carry,p.bucket)<BUCKET_R+30)){
-    const f=p.carry;p.carry=null;deposit(p,f,p.i);
-    if(p.carry2){p.carry=p.carry2;p.carry2=null;}
+    const f=p.carry;p.carry=null;deposit(p,f,p.i);acted=true;
+    if(p.carry2){p.carry=p.carry2;p.carry2=null;p.attachAt=elapsed;}
   }
+  if(!acted&&input.leverDeposit&&input.lever&&p.carry&&elapsed-(p.attachAt??-9)>0.4&&elapsed-(p.lastDepositAt||-9)>0.5&&dist(p.magnet,p.bucket)<BUCKET_R+18){
+    const f=p.carry;p.carry=null;deposit(p,f,p.i);acted=true;
+    if(p.carry2){p.carry=p.carry2;p.carry2=null;p.attachAt=elapsed;}
+  }
+  if(!acted&&input.releaseFish)releaseFishAction(p);
 }
 /* ゲスト: スナップショット補間＋自分の磁石だけローカル予測 */
 function onGuestSnapshot(decoded){
@@ -2674,7 +2790,7 @@ function onGuestSnapshot(decoded){
     /* 次セット開始（ホストの startSet に対応）: 針上げ・ブロック解除・予測と
        保留中の投入フラグをリセット。前セット末の状態を持ち越さない */
     leverDown=false;localGuard=false;predict=null;
-    pendingLeverDeposit=false;pendingTapDeposit=false;
+    pendingLeverDeposit=false;pendingTapDeposit=false;pendingReleaseFish=false;guestReleaseLock=false;guestCarryIdx=-1;
     pointer.pull=0;pointer.pullStartY=null;
     if(players[mySeat]){players[mySeat].leverDown=false;players[mySeat].z=1;players[mySeat].zVel=0;}
     updateLever();
@@ -2694,7 +2810,7 @@ function applySnapshotState(cur,alpha){
   if(fishes.length!==cur.fishes.length)resetFish();
   cur.fishes.forEach((sf,i)=>{
     const f=fishes[i],pf=prev?prev.fishes[i]:sf;
-    f.kind=sf.kind;f.state=sf.state;f.owner=sf.owner;f.bond=sf.bond;
+    f.kind=sf.kind;f.state=sf.state;f.owner=sf.owner;f.bond=sf.bond;f.carryFrom=sf.carryFrom==null?-1:sf.carryFrom;
     f.x=lerp(pf.x,sf.x);f.y=lerp(pf.y,sf.y);f.ang=lerpAng(pf.ang,sf.ang);
   });
   if(players.length!==4)players=[0,1,2,3].map(newPlayer);
@@ -2705,9 +2821,17 @@ function applySnapshotState(cur,alpha){
     p.magnet.x=lerp(pp.magnet.x,sp.magnet.x);p.magnet.y=lerp(pp.magnet.y,sp.magnet.y);
     p.magnet.px=p.magnet.x;p.magnet.py=p.magnet.y;
     p.guarding=sp.guarding;p.mustCatch=sp.mustCatch;
-    if(isMeSeat(i)&&sp.guarding!==localGuard&&performance.now()-localGuardAt>350)localGuard=sp.guarding; // ホスト却下を補正p.stun=sp.stun;p.tangleGrace=sp.tangleGrace||0;p.tangleWith=sp.tangleWith==null?-1:sp.tangleWith;p.zSnap=clamp(sp.z||0,0,1); // zは直接代入せずguestStepで滑らかに追う
+    if(isMeSeat(i)&&sp.guarding!==localGuard&&performance.now()-localGuardAt>350)localGuard=sp.guarding; // ホスト却下を補正
+    p.stun=sp.stun;p.tangleGrace=sp.tangleGrace||0;p.tangleWith=sp.tangleWith==null?-1:sp.tangleWith;p.zSnap=clamp(sp.z||0,0,1); // zは直接代入せずguestStepで滑らかに追う
     p.score=sp.score;p.total=sp.total;p.bite=sp.bite;
     p.carry=sp.carryIdx>=0?fishes[sp.carryIdx]:null;
+    if(isMeSeat(i)){
+      const idx=sp.carryIdx;
+      if(idx!==guestCarryIdx){ // 釣れた・繰り上がった・消えた時だけクールダウン基準を更新
+        guestCarryIdx=idx;guestReleaseLock=false;
+        if(idx>=0){guestCarrySeenAt=performance.now();leverDown=false;}
+      }
+    }
     p.carry2=sp.carry2Idx>=0?fishes[sp.carry2Idx]:null;
     p.biteFish=sp.biteFishIdx>=0?fishes[sp.biteFishIdx]:null;
     p.lineLen=isMeSeat(i)?lineLen:(p.lineLen||198);
@@ -2761,7 +2885,7 @@ function guestStep(dt){
     /* 高さ: 自分はレバー状態を即目標に（予測）、他はスナップショット値を目標に
        同じスプリングで追う。15Hzの段々にならない */
     for(const p of players){
-      const zt=isMeSeat(p.i)?(leverDown?0:1):(p.zSnap==null?p.z:p.zSnap);
+      const zt=p.carry?1:(isMeSeat(p.i)?(leverDown?0:1):(p.zSnap==null?p.z:p.zSnap));
       stepZ(p,zt,dt,isMeSeat(p.i)?0:30); // 他人は速く追って二重スプリングの遅れを減らす
     }
   }
@@ -2795,8 +2919,8 @@ function playGuestEvents(events){
       if(ev.type==='steal'&&isMeSeat(ev.seat))toast('😏 '+nameOf(ev.from)+'から横取り！');
       else if(ev.type==='steal'&&isMeSeat(ev.from))toast('😱 '+nameOf(ev.seat)+'に横取りされた！');
     }else if(ev.type==='deposit'){sDeposit(ev.kind,ev.seat);sReachCheck(ev.from>=0?ev.from:ev.seat);
-      if(isMeSeat(ev.seat)){pointer.pull=0;pointer.pullStartY=null;}} // 連れた黒は引き直して入れる
-    else if(ev.type==='drop')sSplash(ev.seat);
+      if(isMeSeat(ev.seat)){pointer.pull=0;pointer.pullStartY=null;lastLocalDepositAt=performance.now()/1000;}} // 連れた黒は引き直して入れる
+    else if(ev.type==='drop'){sSplash(ev.seat);if(ev.from===-2&&isMeSeat(ev.seat))toast('🌀 絡まって魚が落ちた！',1100);}
     else if(ev.type==='wipe'){sWipe(ev.seat);
       toast(isMeSeat(ev.seat)?'💥 黒2匹！バケツ全滅！':'💥 '+nameOf(ev.seat)+'のバケツ全滅！',2000);}
     else if(ev.type==='tangle'){if(isMeSeat(ev.seat)||isMeSeat(ev.seat2)){sTangle();toast('🌀 糸がからまった！',1000);}}
@@ -2857,7 +2981,7 @@ function onPromoted(lastSnapshot){
         const ri=remoteInput[p.i];
         p.grav=p.human?gravityForSeat(p.i,isMeSeat(p.i)?seatChoice:((ri&&ri.pref)||'TL')):{x:0,y:1};
         p.lineLen=isMeSeat(p.i)?lineLen:((ri&&ri.lineLen)||p.lineLen||132);
-        p.leverDown=isMeSeat(p.i)?leverDown:((ri&&typeof ri.lever==='boolean')?ri.lever:(p.zSnap==null?p.z:p.zSnap)<0.5);if(p.zSnap!=null)p.z=p.zSnap;p.zVel=0;});
+        p.leverDown=p.carry?false:(isMeSeat(p.i)?leverDown:((ri&&typeof ri.lever==='boolean')?ri.lever:(p.zSnap==null?p.z:p.zSnap)<0.5));if(isMeSeat(p.i)&&p.carry)leverDown=false;if(p.zSnap!=null)p.z=p.zSnap;p.zVel=0;});
       if(phase==='play')bgmStart('play',true);
       if(phase==='setend'&&localResult){showGuestResult(localResult);
         NET.rematch=[false,false,false,false];rematchFlags=NET.rematch.slice();
@@ -2909,7 +3033,7 @@ window.__FP__={get players(){return players},get fishes(){return fishes},get pha
  online:{version:1,on:(ev,fn)=>FPEvents.on(ev,fn),snapshot:fpSnapshot,
    get isOnline(){return online},get net(){return NET},get mySeat(){return mySeat},
    get humanSeats(){return [...humanSeats]},get started(){return onlineStarted}},
- pointer,startGame,step,resolveBucket,metalDot,findBucketSpot,
+ pointer,startGame,step,resolveBucket,metalDot,findBucketSpot,updateLever,toggleLever,releaseFishAction,dropFish,stepTangle,
  capsuleDist,bucketFish,deposit,tryAttach,blackBlocks,DBG,
  setSeat(s){if(!RING.includes(s))return;seatChoice=s;applySeat();players=[0,1,2,3].map(newPlayer);resetFish();buildHud();updateHud();}};
 const qs=new URLSearchParams(location.search);
@@ -2926,6 +3050,7 @@ if(qs.has('auto')){
   players[0].inputDown=true;players[0].inputMode='fish';
   for(let n=0;n<autoSec*30&&phase==='play';n++){
     const me=players[0];
+    if(!me.carry&&!leverDown){leverDown=true;me.leverDown=true;updateLever();} // 釣れたら自動で上がるので下げ直す
     const targetFish=me.carry?null:
       fishes.filter(f=>f.state==='pond').sort((a,b)=>KINDS[b.kind].pts-KINDS[a.kind].pts)[0];
     // 釣りにくい魚はしっぽ側から頭方向へゆっくり、という実操作を再現する
