@@ -169,7 +169,8 @@ input.txt{font-family:inherit;font-size:18px;font-weight:700;text-align:center;b
 </div>
 <div id="lobbyRoom" style="display:none">
 <div class="rowlabel">部屋の番号</div><div id="lobbyCode">---</div>
-<div class="row"><input class="txt" id="inviteLink" readonly><button class="chip" id="copyInviteBtn">招待リンクをコピー</button></div>
+<div class="row"><input class="txt" id="inviteLink" readonly></div>
+<div class="row" style="margin-top:8px"><button class="chip" id="shareInviteBtn" type="button" style="background:#ffd94d;color:#5a3a00;border-color:#ffd94d">📤 招待を送る</button><button class="chip" id="copyInviteBtn" type="button">🔗 リンクをコピー</button></div>
 <div id="rosterList" style="margin-top:10px"></div>
 <div class="row" id="lobbyModeRow" style="margin-top:10px"><button class="chip sel" data-mode="quick">さくっと 60秒×1</button><button class="chip" data-mode="full">本番 3分×3セット</button></div>
 <div class="row" id="lobbyCpuRow"><button class="chip" data-cpu="0">空席CPU よわい</button><button class="chip sel" data-cpu="1">空席CPU ふつう</button><button class="chip" data-cpu="2">空席CPU つよい</button></div>
@@ -2637,6 +2638,19 @@ $('joinRoomBtn').onclick=()=>{
   netStatus('部屋 '+code+' につないでいます…');
 };
 $('leaveRoomBtn').onclick=()=>leaveOnline('部屋を出ました');
+let shareBusy=false;
+$('shareInviteBtn').onclick=()=>{
+  if(shareBusy||!NET||!/^\d{3}$/.test(String(NET.code||'')))return;
+  let url=$('inviteLink').value;
+  try{if(!url||new URL(url).searchParams.get('room')!==String(NET.code))url=NET.inviteUrl(NET.name)}catch(e){try{url=NET.inviteUrl(NET.name)}catch(e2){}}
+  if(!url)return;
+  $('inviteLink').value=url;
+  const data={title:'FISHING POND',text:'FISHING PONDの部屋（コード '+NET.code+'）で対戦しよう！',url};
+  if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
+    shareBusy=true;
+    navigator.share(data).then(()=>{shareBusy=false},e=>{shareBusy=false;if(!e||e.name!=='AbortError')$('copyInviteBtn').click()});
+  }else $('copyInviteBtn').click();
+};
 $('copyInviteBtn').onclick=async()=>{
   const url=$('inviteLink').value;if(!url)return;
   try{await navigator.clipboard.writeText(url);netStatus('招待リンクをコピーしました');}
